@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EMPRESA | Gestão de Ativos</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem('themeMode');
+          if (mode !== 'light' && mode !== 'dark') {
+            mode = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          }
+          var accent = localStorage.getItem('themeAccent') || 'purple';
+          document.documentElement.setAttribute('data-theme', mode);
+          document.documentElement.setAttribute('data-accent', accent);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- Tela de Carregamento Inicial -->
+    <div id="initial-loading" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0b0612; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999;">
+      <div style="width: 40px; height: 40px; border: 3px solid #2a1740; border-top: 3px solid var(--accent-primary, #a855f7); border-radius: 50%; animation: spin 1s linear infinite;"></div>
+      <p style="margin-top: 15px; font-family: sans-serif; color: var(--accent-primary, #a855f7); font-weight: 600; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase;">Carregando Portal...</p>
+    </div>
+
+    <style>
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+
+    <!-- Login Overlay -->
+    <div id="login-overlay" class="login-screen" style="display: none;">
+      <div class="login-box">
+        <h1 style="font-size: 2rem; margin-bottom: 0.5rem; color: var(--text-primary);">Portal de Ativos</h1>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">Entre com seu e-mail corporativo</p>
+        <form id="login-form">
+          <div class="form-group" style="text-align: left;">
+            <label>E-mail</label>
+            <input type="email" id="login-email" placeholder="nome@empresa.com.br" required />
+          </div>
+          <div class="form-group" style="text-align: left;">
+            <label>Senha</label>
+            <input type="password" id="login-pass" placeholder="••••••••" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 1rem; font-size: 1.1rem;">Acessar Inventário</button>
+          <p id="login-error" style="color: #ef4444; margin-top: 1rem; font-size: 0.875rem; display: none;">E-mail ou senha incorretos.</p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Convite: a pessoa define a própria senha -->
+    <div id="invite-overlay" class="login-screen" style="display: none;">
+      <div class="login-box">
+        <h1 style="font-size: 2rem; margin-bottom: 0.5rem; color: var(--text-primary);">Criar seu acesso</h1>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">Você foi convidado para o Portal de Ativos. Defina sua senha.</p>
+        <form id="accept-invite-form">
+          <div class="form-group" style="text-align: left;">
+            <label>E-mail</label>
+            <input type="email" id="accept-invite-email" readonly />
+          </div>
+          <div class="form-group" style="text-align: left;">
+            <label>Senha</label>
+            <input type="password" id="accept-invite-pass" placeholder="Mínimo 6 caracteres" required minlength="6" />
+          </div>
+          <div class="form-group" style="text-align: left;">
+            <label>Confirmar Senha</label>
+            <input type="password" id="accept-invite-pass-confirm" required minlength="6" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 1rem; font-size: 1.1rem;">Criar Acesso</button>
+          <p id="accept-invite-msg" style="margin-top: 1rem; font-size: 0.875rem; display: none;"></p>
+        </form>
+      </div>
+    </div>
+
+    <div class="app-container" id="main-app" style="display: none;">
+      <header>
+        <div>
+          <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+            <h1 id="company-display-name" style="margin-bottom: 0;">EMPRESA</h1>
+          </div>
+          <p style="font-size: 0.8rem; font-weight: 600;"><span id="user-display"></span> • <span id="role-label"></span></p>
+        </div>
+        <div class="header-actions" style="display: flex; gap: 0.75rem; align-items: center;">
+          <div class="header-dropdown-wrapper">
+            <button class="btn" id="header-menu-trigger">
+              <span>Opções ▼</span>
+            </button>
+            <div class="header-dropdown-menu" id="header-menu">
+              <button class="dropdown-item" id="upload-trigger">Carregar Excel</button>
+              <button class="dropdown-item" id="export-btn">Exportar Dados</button>
+              <div class="dropdown-divider"></div>
+              <button class="dropdown-item" id="settings-btn">Configurações</button>
+              <button class="dropdown-item" id="btn-change-pass">Alterar Senha</button>
+              <div class="dropdown-divider"></div>
+              <button class="dropdown-item btn-danger-text" id="logout-btn">Sair</button>
+            </div>
+          </div>
+          <input type="file" id="excel-upload" accept=".xlsx, .xls" style="display: none;" />
+        </div>
+      </header>
+
+      <div class="view-tabs">
+        <button class="tab-btn active" id="tab-notebooks" data-view="notebooks-view">💻 Notebooks</button>
+        <button class="tab-btn" id="tab-celulares" data-view="celulares-view">📱 Celulares</button>
+        <button class="tab-btn" id="tab-monitores" data-view="monitores-view">🖥️ Monitores</button>
+        <button class="tab-btn" id="tab-devolvidos" data-view="devolvidos-view">↩️ Devolvidos</button>
+      </div>
+
+      <div id="notebooks-view" class="view-panel">
+        <div class="stats-grid" style="grid-template-columns: repeat(8, 1fr);">
+          <div class="stat-card active" data-status="all">
+            <span class="stat-label">Total de Máquinas Ativas</span>
+            <span class="stat-value" id="total-count">0</span>
+          </div>
+          <div class="stat-card" data-status="stock">
+            <span class="stat-label">No Estoque</span>
+            <span class="stat-value" id="stock-count" style="color: var(--success);">0</span>
+          </div>
+          <div class="stat-card" data-status="use">
+            <span class="stat-label">Em Uso</span>
+            <span class="stat-value" id="use-count" style="color: var(--warning);">0</span>
+          </div>
+          <div class="stat-card" data-status="training">
+            <span class="stat-label">Treinamento</span>
+            <span class="stat-value" id="training-count" style="color: #60a5fa;">0</span>
+          </div>
+          <div class="stat-card" data-status="broken">
+            <span class="stat-label">Com Defeito</span>
+            <span class="stat-value" id="broken-count" style="color: #a5b4fc;">0</span>
+          </div>
+          <div class="stat-card" data-status="contract" title="Notebooks ativos com contrato Locadora (devolvidos não contam)">
+            <span class="stat-label">No Contrato</span>
+            <span class="stat-value" id="contract-count" style="color: #5eead4;">0</span>
+            <span class="stat-sub" id="contract-value"></span>
+          </div>
+          <div class="stat-card" data-status="reverse">
+            <span class="stat-label">Reversas</span>
+            <span class="stat-value" id="reverse-count" style="color: var(--accent-primary);">0</span>
+          </div>
+          <div class="stat-card" data-status="lost">
+            <span class="stat-label">Perdidas</span>
+            <span class="stat-value" id="lost-count" style="color: #f87171;">0</span>
+          </div>
+        </div>
+
+        <!-- Bulk Action Bar -->
+        <div id="bulk-bar" class="bulk-actions-bar" style="display: none;">
+          <span id="selected-count">0 selecionados</span>
+          <div style="display: flex; gap: 1rem;">
+            <button class="btn btn-primary" id="bulk-return">Devolver em Massa</button>
+
+            <button class="btn" id="bulk-cancel">Cancelar</button>
+          </div>
+        </div>
+
+        <div class="filter-section" style="display: flex; gap: 1rem; align-items: center; margin-top: 1.5rem;">
+          <button class="btn btn-primary" id="add-btn" style="white-space: nowrap; height: 3.5rem; padding: 0 1.5rem; border-radius: 16px;">Adicionar Ativo</button>
+          <button class="btn" id="reverse-btn" style="white-space: nowrap; height: 3.5rem; padding: 0 1.5rem; border-radius: 16px; border: 1px solid var(--accent-primary); color: var(--accent-primary);">Nova Reversa</button>
+          <input type="text" class="search-bar" id="search-input" placeholder="Pesquisar por série ou usuário..." style="margin-bottom: 0; flex: 1; height: 3.5rem;" />
+          <select class="contract-filter" id="notebook-fim-filter" title="Filtrar pelo fim do contrato"></select>
+        </div>
+
+        <p class="contract-summary" id="notebook-contract-summary"></p>
+        <div class="table-container">
+          <table id="inventory-table">
+            <thead>
+              <tr>
+                <th style="width: 40px;"><input type="checkbox" id="select-all" /></th>
+                <th class="sortable" data-sort="serial">Nº de Série</th>
+                <th class="sortable" data-sort="model">Modelo</th>
+                <th class="sortable" data-sort="user">Usuário</th>
+                <th class="sortable" data-sort="area">Área</th>
+                <th class="sortable" data-sort="delivery_date">Entrega</th>
+                <th class="sortable" data-sort="return_date">Devolução</th>
+                <th class="sortable" data-sort="valor_mensal">Valor/mês</th>
+                <th class="sortable" data-sort="fim_contrato">Fim do contrato</th>
+                <th class="sortable" data-sort="situacao">Situação</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-body">
+              <!-- Data will be injected here -->
+            </tbody>
+          </table>
+          <div id="empty-message" class="empty-state">
+            Nenhum notebook encontrado. Carregue um arquivo Excel para começar.
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── Celulares (estrutura visual — aguardando base de dados) ─── -->
+      <div id="celulares-view" class="view-panel" style="display: none;">
+        <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+          <div class="stat-card celular-stat-card active" data-status="all">
+            <span class="stat-label">Total de Celulares</span>
+            <span class="stat-value" id="celular-total-count">0</span>
+          </div>
+          <div class="stat-card celular-stat-card" data-status="ativo">
+            <span class="stat-label">Ativos</span>
+            <span class="stat-value" id="celular-ativos-count" style="color: var(--warning);">0</span>
+          </div>
+          <div class="stat-card celular-stat-card" data-status="contrato" title="Celulares com contrato Locadora (devolvidos não contam)">
+            <span class="stat-label">No Contrato</span>
+            <span class="stat-value" id="celular-contrato-count" style="color: #5eead4;">0</span>
+            <span class="stat-sub" id="celular-contrato-value"></span>
+          </div>
+          <div class="stat-card celular-stat-card" data-status="perdido">
+            <span class="stat-label">Perdidos</span>
+            <span class="stat-value" id="celular-perdidos-count" style="color: #f87171;">0</span>
+          </div>
+        </div>
+
+        <div class="filter-section" id="celulares-toolbar" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 1.5rem;">
+          <button class="btn btn-primary" id="add-celular-btn" style="white-space: nowrap; height: 3.5rem; padding: 0 1.5rem; border-radius: 16px;">Adicionar Celular</button>
+          <input type="text" class="search-bar" id="celular-search-input" placeholder="Pesquisar por usuário, nº de série ou modelo..." style="margin-bottom: 0; flex: 1; height: 3.5rem;" />
+          <select class="contract-filter" id="celular-fim-filter" title="Filtrar pelo fim do contrato"></select>
+        </div>
+
+        <p class="contract-summary" id="celular-contract-summary"></p>
+        <div class="table-container">
+          <table id="celulares-table">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="imei">IMEI / Nº de Série</th>
+                <th class="sortable" data-sort="model">Modelo</th>
+                <th class="sortable" data-sort="user">Usuário</th>
+                <th class="sortable" data-sort="valor_mensal">Valor/mês</th>
+                <th class="sortable" data-sort="fim_contrato">Fim do contrato</th>
+                <th class="sortable" data-sort="situacao">Situação</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="celulares-body">
+              <!-- Preenchido via JS a partir da planilha local selecionada -->
+            </tbody>
+          </table>
+          <div class="empty-state" id="celulares-empty">
+            Nenhum celular cadastrado ainda. Clique em "Adicionar Celular" para começar.
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── Monitores (planilha local: Monitores.xlsx, na raiz do projeto) ──── -->
+      <div id="monitores-view" class="view-panel" style="display: none;">
+        <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+          <div class="stat-card monitor-stat-card active" data-status="all">
+            <span class="stat-label">Total de Monitores</span>
+            <span class="stat-value" id="monitor-total-count">0</span>
+          </div>
+          <div class="stat-card monitor-stat-card" data-status="ativo">
+            <span class="stat-label">Ativos</span>
+            <span class="stat-value" id="monitor-ativos-count" style="color: var(--warning);">0</span>
+          </div>
+          <div class="stat-card monitor-stat-card" data-status="estoque">
+            <span class="stat-label">Estoque</span>
+            <span class="stat-value" id="monitor-estoque-count" style="color: var(--success);">0</span>
+          </div>
+          <div class="stat-card monitor-stat-card" data-status="perdido">
+            <span class="stat-label">Perdidos / Defeito</span>
+            <span class="stat-value" id="monitor-perdidos-count" style="color: #f87171;">0</span>
+          </div>
+        </div>
+
+        <div class="filter-section" id="monitores-toolbar" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 1.5rem;">
+          <button class="btn btn-primary" id="add-monitor-btn" style="white-space: nowrap; height: 3.5rem; padding: 0 1.5rem; border-radius: 16px;">Adicionar Monitor</button>
+          <input type="text" class="search-bar" id="monitor-search-input" placeholder="Pesquisar por série ou modelo..." style="margin-bottom: 0; flex: 1; height: 3.5rem;" />
+          <select class="contract-filter" id="monitor-fim-filter" title="Filtrar pelo fim do contrato"></select>
+        </div>
+
+        <p class="contract-summary" id="monitor-contract-summary"></p>
+        <div class="table-container">
+          <table id="monitores-table">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="serial">Nº de Série</th>
+                <th class="sortable" data-sort="model">Modelo</th>
+                <th class="sortable" data-sort="valor_mensal">Valor/mês</th>
+                <th class="sortable" data-sort="fim_contrato">Fim do contrato</th>
+                <th class="sortable" data-sort="situacao">Situação</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="monitores-body">
+              <!-- Preenchido via JS a partir da planilha local selecionada -->
+            </tbody>
+          </table>
+          <div class="empty-state" id="monitores-empty">
+            Nenhum monitor cadastrado ainda. Clique em "Adicionar Monitor" para começar.
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── Devolvidos (notebooks e celulares que voltaram para a Locadora) ─── -->
+      <div id="devolvidos-view" class="view-panel" style="display: none;">
+        <p class="contract-summary" id="devolvidos-summary"></p>
+        <div class="filter-section" style="display: flex; gap: 1rem; align-items: center; margin-top: 1rem;">
+          <input type="text" class="search-bar" id="devolvidos-search-input" placeholder="Pesquisar por série, modelo ou observação..." style="margin-bottom: 0; flex: 1; height: 3.5rem;" />
+        </div>
+        <div class="table-container">
+          <table id="devolvidos-table">
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Nº de Série</th>
+                <th>Modelo</th>
+                <th>Devolvido em</th>
+                <th>Observações</th>
+                <th style="width: 80px;">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="devolvidos-body"></tbody>
+          </table>
+          <div class="empty-state" id="devolvidos-empty" style="display: none;">Nenhum equipamento devolvido.</div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Modal for Adding Notebook -->
+    <div id="modal-container" class="modal-overlay" style="display: none;">
+      <div class="modal-content">
+        <h2>Adicionar Notebook</h2>
+        <form id="add-form">
+          <div class="form-group">
+            <label>Nº de Série</label>
+            <input type="text" id="form-serial" name="serial" required placeholder="Ex: PE0XXXXX" />
+          </div>
+          <div class="form-group">
+            <label>Modelo / Tipo</label>
+            <input type="text" id="form-model" name="model" placeholder="Ex: Macbook Air M2, Lenovo T14, etc." />
+          </div>
+          <div class="form-group">
+            <label>Situação</label>
+            <select id="form-status" name="status">
+              <option value="use">Em Uso</option>
+              <option value="training">Treinamento</option>
+              <option value="stock">Estoque</option>
+              <option value="broken">Defeito</option>
+              <option value="warranty">Devolvida</option>
+              <option value="lost">Perdido</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Usuário (Deixe vazio para estoque)</label>
+            <input type="text" id="form-user" name="user" placeholder="Nome do colaborador ou 'ESTOQUE'" />
+          </div>
+          <div class="form-group">
+            <label>Área</label>
+            <input type="text" id="form-cargo" name="cargo" placeholder="Ex: Comercial, TI, RH, etc." />
+          </div>
+          <div class="form-group">
+            <label>Data de Entrega</label>
+            <input type="date" id="form-delivery" name="delivery_date" />
+          </div>
+          <div class="form-group">
+            <label>Data de Devolução</label>
+            <input type="date" id="form-return" name="return_date" />
+          </div>
+          <div class="form-group">
+            <label>Contrato</label>
+            <select id="form-contrato" name="contrato" class="contract-select"></select>
+          </div>
+          <div style="display: flex; gap: 1rem;">
+            <div class="form-group" style="flex: 1;">
+              <label>Valor mensal (R$)</label>
+              <input type="number" id="form-valor" name="valor_mensal" step="0.01" min="0" placeholder="Ex: 250.00" />
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>Fim do contrato</label>
+              <input type="month" id="form-fim" name="fim_contrato" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Anotações / Observações</label>
+            <textarea id="form-notes" name="notes" rows="3" placeholder="Ex: Riscos na tampa, Upgrade de memória feito..."></textarea>
+          </div>
+          <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">Salvar</button>
+            <button type="button" class="btn" id="close-modal" style="flex: 1;">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal for Adding/Editing Celular -->
+    <div id="celular-modal" class="modal-overlay" style="display: none;">
+      <div class="modal-content">
+        <h2 id="celular-modal-title">Adicionar Celular</h2>
+        <form id="celular-form">
+          <div class="form-group">
+            <label>IMEI / Nº de Série</label>
+            <input type="text" id="celular-form-imei" name="imei" required placeholder="Ex: 359123456789012" />
+          </div>
+          <div class="form-group">
+            <label>Modelo</label>
+            <input type="text" id="celular-form-model" name="model" placeholder="Ex: iPhone 13, Galaxy S23, etc." />
+          </div>
+          <div class="form-group">
+            <label>Situação</label>
+            <select id="celular-form-status" name="status">
+              <option value="ativo">Ativo</option>
+              <option value="devolvido">Devolvido</option>
+              <option value="defeito">Defeito</option>
+              <option value="perdido">Perdido</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Usuário</label>
+            <input type="text" id="celular-form-user" name="user" placeholder="Nome do colaborador" />
+          </div>
+          <div class="form-group">
+            <label>Contrato</label>
+            <select id="celular-form-contrato" name="contrato" class="contract-select"></select>
+          </div>
+          <div style="display: flex; gap: 1rem;">
+            <div class="form-group" style="flex: 1;">
+              <label>Valor mensal (R$)</label>
+              <input type="number" id="celular-form-valor" name="valor_mensal" step="0.01" min="0" placeholder="Ex: 250.00" />
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>Fim do contrato</label>
+              <input type="month" id="celular-form-fim" name="fim_contrato" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Observações</label>
+            <textarea id="celular-form-notes" name="notes" rows="3" placeholder="Ex: Riscos na tela, chip incluso..."></textarea>
+          </div>
+          <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">Salvar</button>
+            <button type="button" class="btn" id="celular-close-modal" style="flex: 1;">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal for Adding/Editing Monitor -->
+    <div id="monitor-modal" class="modal-overlay" style="display: none;">
+      <div class="modal-content">
+        <h2 id="monitor-modal-title">Adicionar Monitor</h2>
+        <form id="monitor-form">
+          <div class="form-group">
+            <label>Nº de Série</label>
+            <input type="text" id="monitor-form-serial" name="serial" required placeholder="Ex: Y4F7HX5RA0XXXXX" />
+          </div>
+          <div class="form-group">
+            <label>Modelo</label>
+            <input type="text" id="monitor-form-model" name="model" placeholder="Ex: Monitor Samsung 22 Full HDMI/VGA" />
+          </div>
+          <div class="form-group">
+            <label>Situação</label>
+            <select id="monitor-form-status" name="status">
+              <option value="ativo">Ativo</option>
+              <option value="estoque">Estoque</option>
+              <option value="defeito">Defeito</option>
+              <option value="perdido">Perdido</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Contrato</label>
+            <select id="monitor-form-contrato" name="contrato" class="contract-select"></select>
+          </div>
+          <div style="display: flex; gap: 1rem;">
+            <div class="form-group" style="flex: 1;">
+              <label>Valor mensal (R$)</label>
+              <input type="number" id="monitor-form-valor" name="valor_mensal" step="0.01" min="0" placeholder="Ex: 250.00" />
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>Fim do contrato</label>
+              <input type="month" id="monitor-form-fim" name="fim_contrato" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Observações</label>
+            <textarea id="monitor-form-notes" name="notes" rows="3" placeholder="Ex: Riscos na tela, sem base..."></textarea>
+          </div>
+          <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">Salvar</button>
+            <button type="button" class="btn" id="monitor-close-modal" style="flex: 1;">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Histórico Timeline -->
+    <div class="modal-overlay" id="history-modal" style="display: none;">
+      <div class="modal-container" style="max-width: 600px; padding: 2.5rem; background: var(--card-bg); border-radius: 24px;">
+        <div class="modal-header" style="margin-bottom: 2rem;">
+          <div>
+            <h2 style="color: var(--accent-secondary); font-size: 1.5rem; font-weight: 800; margin: 0;">Histórico de Movimentações</h2>
+            <p id="history-serial-title" style="color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; margin-top: 0.25rem;"></p>
+          </div>
+          <button class="close-btn" id="close-history">×</button>
+        </div>
+        
+        <div class="timeline-container" id="history-timeline" style="max-height: 450px; overflow-y: auto; padding-right: 10px;">
+          <!-- Items serão inseridos via JS -->
+        </div>
+
+        <div style="margin-top: 2rem;">
+          <button type="button" class="btn" id="close-history-btn" style="width: 100%; height: 3.5rem; font-weight: 700; border-radius: 16px;">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+    <div id="settings-modal" class="modal-overlay" style="display: none;">
+      <div class="modal-content">
+        <h2>Configurações do Sistema</h2>
+        
+        <div class="settings-section">
+          <h3>Gestão de Equipe</h3>
+          <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">Crie novos acessos para a equipe técnica.</p>
+          <button class="btn" id="btn-show-add-user" style="width: 100%;">Criar Novo Acesso</button>
+          
+          <div id="add-user-form-container" style="display: none; margin-top: 1.5rem; pt-1rem; border-top: 1px dashed var(--glass-border);">
+            <form id="add-user-form">
+              <div class="form-group">
+                <label>E-mail do Colega</label>
+                <input type="email" id="new-user-email" required />
+              </div>
+              <div class="form-group">
+                <label>Senha Provisória</label>
+                <input type="password" id="new-user-pass" required minlength="6" />
+              </div>
+              <div class="form-group">
+                <label>Nível de Permissão</label>
+                <select id="new-user-role" style="width:100%; padding: 0.75rem 1rem; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.04); font-family: inherit; font-size: 1rem; color: var(--text-primary);">
+                  <option value="viewer">Visualizador — Só pode ver</option>
+                  <option value="editor">Editor — Pode editar e alterar status</option>
+                  <option value="admin">Admin — Acesso total</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%;">Gerar Acesso</button>
+            </form>
+          </div>
+
+          <button class="btn" id="btn-show-invite" style="width: 100%; margin-top: 0.75rem;">Gerar Link de Convite</button>
+
+          <div id="invite-form-container" style="display: none; margin-top: 1.5rem; border-top: 1px dashed var(--glass-border);">
+            <form id="invite-form">
+              <div class="form-group">
+                <label>E-mail do Colega</label>
+                <input type="email" id="invite-email" required placeholder="nome@empresa.com.br" />
+              </div>
+              <div class="form-group">
+                <label>Nível de Permissão</label>
+                <select id="invite-role" style="width:100%; padding: 0.75rem 1rem; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.04); font-family: inherit; font-size: 1rem; color: var(--text-primary);">
+                  <option value="viewer">Visualizador — Só pode ver</option>
+                  <option value="editor">Editor — Pode editar e alterar status</option>
+                  <option value="admin">Admin — Acesso total</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%;">Gerar Link</button>
+            </form>
+            <div id="invite-result" style="display: none; margin-top: 1rem;">
+              <label style="display:block; font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Envie este link para o colega definir a senha:</label>
+              <div style="display: flex; gap: 0.5rem;">
+                <input type="text" id="invite-link" readonly style="flex: 1;" />
+                <button type="button" class="btn" id="btn-copy-invite">Copiar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gerenciar Permissões — visível só para admin -->
+        <div class="settings-section" id="role-management-section" style="display: none;">
+          <h3>Gerenciar Permissões</h3>
+          <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">Altere o nível de acesso de um usuário existente.</p>
+          <form id="role-form">
+            <div class="form-group">
+              <label>E-mail do usuário</label>
+              <input type="email" id="role-email" required placeholder="usuario@empresa.com.br" />
+            </div>
+            <div class="form-group">
+              <label>Nova Permissão</label>
+              <select id="role-select" style="width:100%; padding: 0.75rem 1rem; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.04); font-family: inherit; font-size: 1rem; color: var(--text-primary);">
+                <option value="viewer">Visualizador</option>
+                <option value="editor">Editor</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Salvar Permissão</button>
+          </form>
+        </div>
+
+        <div class="settings-section">
+          <h3>Aparência</h3>
+          <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">Personalize a visualização do seu portal.</p>
+
+          <label style="display:block; font-size:0.8rem; font-weight:700; color: var(--text-secondary); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.75rem;">Modo</label>
+          <div id="theme-mode-switch" style="display:flex; gap:0.75rem; margin-bottom:1.75rem;">
+            <button type="button" class="btn theme-mode-btn" data-mode="dark" style="flex:1; justify-content:center;">🌙 Escuro</button>
+            <button type="button" class="btn theme-mode-btn" data-mode="light" style="flex:1; justify-content:center;">☀️ Claro</button>
+          </div>
+
+          <label style="display:block; font-size:0.8rem; font-weight:700; color: var(--text-secondary); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.75rem;">Cor do Tema</label>
+          <div class="color-swatch-grid" id="accent-color-picker">
+            <button type="button" class="color-swatch" data-accent="purple" style="--swatch-color:#a855f7;" title="Roxo" aria-label="Roxo"></button>
+            <button type="button" class="color-swatch" data-accent="blue" style="--swatch-color:#3b82f6;" title="Azul" aria-label="Azul"></button>
+            <button type="button" class="color-swatch" data-accent="green" style="--swatch-color:#22c55e;" title="Verde" aria-label="Verde"></button>
+            <button type="button" class="color-swatch" data-accent="pink" style="--swatch-color:#ec4899;" title="Rosa" aria-label="Rosa"></button>
+            <button type="button" class="color-swatch" data-accent="orange" style="--swatch-color:#f97316;" title="Laranja" aria-label="Laranja"></button>
+            <button type="button" class="color-swatch" data-accent="red" style="--swatch-color:#ef4444;" title="Vermelho" aria-label="Vermelho"></button>
+            <button type="button" class="color-swatch" data-accent="yellow" style="--swatch-color:#eab308;" title="Amarelo" aria-label="Amarelo"></button>
+            <button type="button" class="color-swatch" data-accent="teal" style="--swatch-color:#14b8a6;" title="Turquesa" aria-label="Turquesa"></button>
+            <button type="button" class="color-swatch" data-accent="indigo" style="--swatch-color:#6366f1;" title="Índigo" aria-label="Índigo"></button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Gerenciar Dados</h3>
+          <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1rem;">Cuidado: Esta ação é irreversível.</p>
+          <button class="btn btn-danger" id="reset-system" style="width: 100%;">Resetar Sistema Completo</button>
+        </div>
+
+        <div style="margin-top: 2rem;">
+          <button type="button" class="btn" id="close-settings" style="width: 100%;">Fechar</button>
+        </div>
+      </div>
+    </div>
+    <!-- Modal Confirmação de Senha (Reset) -->
+    <div id="password-modal" class="modal-overlay" style="display: none;">
+      <div class="modal-content" style="max-width: 400px; text-align: center;">
+        <h2 style="color: var(--danger);">🛡️ Confirmar Identidade</h2>
+        <p style="margin-bottom: 1.5rem; font-size: 0.9rem; color: var(--text-secondary);">Esta é uma ação irreversível. Para continuar, digite sua senha de administrador:</p>
+        <div class="form-group">
+          <input type="password" id="confirm-password-input" placeholder="Sua senha de login" style="text-align: center; font-size: 1.2rem;" />
+        </div>
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+          <button id="btn-confirm-reset" class="btn btn-primary" style="flex: 1; background: var(--danger); color: white; border: none;">Confirmar Reset</button>
+          <button id="btn-cancel-reset" class="btn" style="flex: 1;">Cancelar</button>
+        </div>
+      </div>
+    </div>
+    <!-- Modal: Alterar Senha -->
+    <div class="modal-overlay" id="change-pass-modal" style="display: none;">
+      <div class="modal-container" style="max-width: 450px; background: var(--card-bg); padding: 3rem 2.5rem; position: relative; border-radius: 24px;">
+        <button class="close-btn" id="close-change-pass"
+                style="position: absolute; top: 1.5rem; right: 1.5rem; border: none; background: none; font-size: 1.5rem; color: var(--text-secondary); cursor: pointer; transition: color 0.2s;">&times;</button>
+
+        <div class="modal-header" style="margin-bottom: 2.5rem; border: none; display: block; padding: 0;">
+          <h2 style="color: var(--accent-secondary); font-size: 1.85rem; font-weight: 800; letter-spacing: -1px; margin: 0;">Segurança da Conta</h2>
+        </div>
+
+        <div class="settings-section">
+          <h3 style="color: var(--accent-secondary); font-size: 0.85rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 0.5rem;">Alterar Senha</h3>
+          <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem;">Atualize sua senha de acesso para manter sua conta segura.</p>
+
+          <form id="change-pass-form" style="display: flex; flex-direction: column; gap: 1.25rem;">
+            <div class="form-group">
+              <label style="font-weight: 600; font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.5rem; display: block;">Nova Senha</label>
+              <input type="password" id="new-password" required minlength="6" placeholder="Digite sua nova senha"
+                     style="width: 100%; padding: 1rem 1.25rem; border-radius: 16px; border: none; background: rgba(255,255,255,0.04); color: var(--text-primary); font-family: inherit; font-size: 1rem;" />
+            </div>
+
+            <div class="form-group">
+              <label style="font-weight: 600; font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.5rem; display: block;">Confirmar Nova Senha</label>
+              <input type="password" id="confirm-new-password" required minlength="6" placeholder="Confirme a senha"
+                     style="width: 100%; padding: 1rem 1.25rem; border-radius: 16px; border: none; background: rgba(255,255,255,0.04); color: var(--text-primary); font-family: inherit; font-size: 1rem;" />
+            </div>
+
+            <button type="submit" id="btn-submit-pass" class="btn btn-primary"
+                    style="width: 100%; margin-top: 1rem; height: 3.8rem; font-weight: 700; font-size: 1.1rem; background: var(--accent-primary); color: #fff; border-radius: 16px; border: none; cursor: pointer;">
+              Atualizar Senha
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Nova Reversa -->
+    <div id="reverse-modal" class="modal-overlay" style="display: none;">
+      <div class="modal-content" style="max-width: 500px;">
+        <h2 style="color: var(--accent-secondary);">Solicitar Logística Reversa</h2>
+        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem;">Cadastre uma máquina para ser recolhida.</p>
+        <form id="reverse-form">
+          <div class="form-group">
+            <label>Nº de Série</label>
+            <input type="text" name="serial" placeholder="Ex: PE0XXXXX" required />
+          </div>
+          <div class="form-group">
+            <label>Usuário Atual</label>
+            <input type="text" name="user" placeholder="Nome do colaborador" required />
+          </div>
+          <div class="form-group">
+            <label>Data da Solicitação</label>
+            <input type="date" name="request_date" required />
+          </div>
+          <div class="form-group">
+            <label>Observações</label>
+            <textarea name="notes" placeholder="Motivo da reversa (Ex: Desligamento, Upgrade, etc.)" style="width: 100%; min-height: 80px; padding: 0.75rem; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.04); color: var(--text-primary);"></textarea>
+          </div>
+          <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="button" class="btn" id="close-reverse" style="flex: 1;">Cancelar</button>
+            <button type="submit" class="btn" style="flex: 2; background: var(--accent-primary); color: white;">Registrar Reversa</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Os menus de ação (⋮) das tabelas são movidos para cá via JS, para
+         escapar do backdrop-filter/overflow das tabelas (ver positionActionsDropdown).
+         Cada tabela tem sua própria raiz para não apagar o menu da outra ao renderizar. -->
+    <div id="action-dropdowns-root-notebooks"></div>
+    <div id="action-dropdowns-root-celulares"></div>
+    <div id="action-dropdowns-root-monitores"></div>
+  </body>
+</html>
