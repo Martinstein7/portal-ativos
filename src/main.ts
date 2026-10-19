@@ -334,10 +334,12 @@ function modelCell(model: string): HTMLTableCellElement {
 /** Células "Valor/mês" e "Fim do contrato" da tabela. */
 function contractCells(item: Partial<ContractFields>): [HTMLTableCellElement, HTMLTableCellElement] {
   const tdValor = document.createElement('td');
+  tdValor.className = 'col-center';
   tdValor.textContent = formatValor(item.valor_mensal);
   tdValor.style.whiteSpace = 'nowrap';
 
   const tdFim = document.createElement('td');
+  tdFim.className = 'col-center';
   tdFim.style.whiteSpace = 'nowrap';
   const fim = item.fim_contrato || '';
   const status = fimStatus(fim);
@@ -350,7 +352,7 @@ function contractCells(item: Partial<ContractFields>): [HTMLTableCellElement, HT
     est.title = 'Proposta não localizada: valor pelo modelo equivalente no contrato e fim = instalação + 36 meses.';
     tdValor.append(' ', est);
   }
-  if (status === 'fora') tdFim.className = 'contract-fora';
+  if (status === 'fora') tdFim.classList.add('contract-fora');
   else if (status === 'em-breve' || status === 'indeterminado') {
     const tag = document.createElement('span');
     tag.className = `contract-tag contract-${status}`;
@@ -994,28 +996,28 @@ function renderTable() {
   if (currentFilter === 'reverse') {
     thead.innerHTML = `
       <tr>
-        <th style="width: 40px;"><input type="checkbox" id="select-all" /></th>
+        <th class="col-check"><input type="checkbox" id="select-all" /></th>
         <th>Nº de Série</th>
-        <th>Usuário</th>
-        <th>Solicitado em</th>
-        <th>Situação</th>
-        <th style="width: 120px;">Ações</th>
+        <th class="col-wide">Usuário</th>
+        <th class="col-center">Solicitado em</th>
+        <th class="col-center">Situação</th>
+        <th class="col-actions">Ações</th>
       </tr>
     `;
   } else {
     thead.innerHTML = `
       <tr>
-        <th style="width: 40px;"><input type="checkbox" id="select-all" /></th>
+        <th class="col-check"><input type="checkbox" id="select-all" /></th>
         <th class="sortable" data-sort="serial">Nº de Série</th>
         <th class="sortable" data-sort="model">Modelo</th>
-        <th class="sortable" data-sort="user">Usuário</th>
-        <th class="sortable" data-sort="area">Área</th>
-        <th class="sortable" data-sort="delivery_date">Entrega</th>
-        <th class="sortable" data-sort="return_date">Devolução</th>
-        <th class="sortable" data-sort="valor_mensal">Valor/mês</th>
-        <th class="sortable" data-sort="fim_contrato">Fim do contrato</th>
-        <th class="sortable" data-sort="situacao">Situação</th>
-        <th style="width: 80px;">Ações</th>
+        <th class="sortable col-wide" data-sort="user">Usuário</th>
+        <th class="sortable col-wide" data-sort="area">Área</th>
+        <th class="sortable col-center" data-sort="delivery_date">Entrega</th>
+        <th class="sortable col-center" data-sort="return_date">Devolução</th>
+        <th class="sortable col-center" data-sort="valor_mensal">Valor/mês</th>
+        <th class="sortable col-center" data-sort="fim_contrato">Fim do contrato</th>
+        <th class="sortable col-center" data-sort="situacao">Situação</th>
+        <th class="col-actions">Ações</th>
       </tr>
     `;
     bindSortHeaders(thead, currentSort, applyFiltersAndSort);
@@ -1055,6 +1057,7 @@ function renderTable() {
 
     // Checkbox
     const tdCheck = document.createElement('td');
+    tdCheck.className = 'col-check';
     const cb = document.createElement('input');
     cb.type = 'checkbox'; cb.className = 'row-select'; cb.dataset.id = item.id;
     cb.checked = selectedIds.has(item.id);
@@ -1062,13 +1065,13 @@ function renderTable() {
     tdCheck.appendChild(cb);
 
     // Data cells (XSS-safe via textContent)
-    const tdSerial = document.createElement('td'); tdSerial.textContent = item.serial;
+    const tdSerial = document.createElement('td'); tdSerial.className = 'col-serial'; tdSerial.textContent = item.serial;
     if (item.notes) { const icon = document.createElement('span'); icon.textContent = ' (Nota)'; tdSerial.appendChild(icon); }
     const tdModel    = modelCell(item.model);
     
     // Split User and Area
-    const tdUser     = document.createElement('td');
-    const tdArea     = document.createElement('td');
+    const tdUser     = document.createElement('td'); tdUser.className = 'col-wide';
+    const tdArea     = document.createElement('td'); tdArea.className = 'col-wide';
     
     let userDisplay = item.user;
     if (isReverse) {
@@ -1085,13 +1088,14 @@ function renderTable() {
       }
     }
 
-    const tdDelivery = document.createElement('td'); tdDelivery.textContent = item.delivery_date; tdDelivery.style.whiteSpace = 'nowrap';
-    const tdReturn   = document.createElement('td'); tdReturn.textContent = item.return_date; tdReturn.style.whiteSpace = 'nowrap';
-    const tdStatus   = document.createElement('td');
+    const tdDelivery = document.createElement('td'); tdDelivery.className = 'col-center col-date'; tdDelivery.textContent = item.delivery_date;
+    const tdReturn   = document.createElement('td'); tdReturn.className = 'col-center col-date'; tdReturn.textContent = item.return_date;
+    const tdStatus   = document.createElement('td'); tdStatus.className = 'col-center';
     const badge = document.createElement('span'); badge.className = `status-badge ${statusClass}`; badge.textContent = statusText;
     tdStatus.appendChild(badge);
 
     const tdActions = document.createElement('td');
+    tdActions.className = 'col-actions';
     
     if (currentFilter === 'reverse') {
       tr.append(tdCheck, tdSerial, tdUser, tdReturn, tdStatus, tdActions);
@@ -1539,9 +1543,9 @@ function renderCelularesTable() {
   visibleCelulares.forEach(c => {
     const tr = document.createElement('tr');
 
-    const tdImei = document.createElement('td'); tdImei.textContent = c.imei;
+    const tdImei = document.createElement('td'); tdImei.className = 'col-serial'; tdImei.textContent = c.imei;
     const tdModel = modelCell(c.model);
-    const tdUser = document.createElement('td'); tdUser.textContent = c.user || '-';
+    const tdUser = document.createElement('td'); tdUser.className = 'col-wide'; tdUser.textContent = c.user || '-';
 
     const statusClassMap: Record<Celular['status'], string> = {
       ativo: 'status-in-use', devolvido: 'status-warranty', defeito: 'status-broken', perdido: 'status-lost'
@@ -1550,12 +1554,14 @@ function renderCelularesTable() {
       ativo: 'Ativo', devolvido: 'Devolvido', defeito: 'Defeito', perdido: 'Perdido'
     };
     const tdStatus = document.createElement('td');
+    tdStatus.className = 'col-center';
     const badge = document.createElement('span');
     badge.className = `status-badge ${statusClassMap[c.status]}`;
     badge.textContent = statusTextMap[c.status];
     tdStatus.appendChild(badge);
 
     const tdActions = document.createElement('td');
+    tdActions.className = 'col-actions';
     const actionsWrapper = document.createElement('div');
     actionsWrapper.className = 'actions-wrapper';
 
@@ -1837,7 +1843,7 @@ function renderMonitoresTable() {
   visibleMonitores.forEach(m => {
     const tr = document.createElement('tr');
 
-    const tdSerial = document.createElement('td'); tdSerial.textContent = m.serial;
+    const tdSerial = document.createElement('td'); tdSerial.className = 'col-serial'; tdSerial.textContent = m.serial;
     const tdModel  = modelCell(m.model);
 
     const statusClassMap: Record<Monitor['status'], string> = {
@@ -1847,12 +1853,14 @@ function renderMonitoresTable() {
       ativo: 'Ativo', estoque: 'Estoque', defeito: 'Defeito', perdido: 'Perdido'
     };
     const tdStatus = document.createElement('td');
+    tdStatus.className = 'col-center';
     const badge = document.createElement('span');
     badge.className = `status-badge ${statusClassMap[m.status]}`;
     badge.textContent = statusTextMap[m.status];
     tdStatus.appendChild(badge);
 
     const tdActions = document.createElement('td');
+    tdActions.className = 'col-actions';
     const actionsWrapper = document.createElement('div');
     actionsWrapper.className = 'actions-wrapper';
 
@@ -1955,12 +1963,12 @@ function renderDevolvidos() {
   visible.forEach(r => {
     const tr = document.createElement('tr');
     const tdTipo = document.createElement('td'); tdTipo.textContent = r.tipo;
-    const tdSerial = document.createElement('td'); tdSerial.textContent = r.serial;
+    const tdSerial = document.createElement('td'); tdSerial.className = 'col-serial'; tdSerial.textContent = r.serial;
     const tdModel = modelCell(r.model);
-    const tdData = document.createElement('td'); tdData.textContent = r.data; tdData.style.whiteSpace = 'nowrap';
+    const tdData = document.createElement('td'); tdData.className = 'col-center col-date'; tdData.textContent = r.data;
     const tdNotes = document.createElement('td'); tdNotes.textContent = r.notes || '-'; tdNotes.className = 'devolvidos-notes';
     const tdActions = document.createElement('td');
-    tdActions.style.whiteSpace = 'nowrap';
+    tdActions.className = 'col-actions';
     const btnHist = document.createElement('button');
     btnHist.className = 'btn devolvidos-action'; btnHist.textContent = 'Histórico'; btnHist.onclick = r.history;
     tdActions.append(btnHist);

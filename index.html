@@ -115,6 +115,11 @@
             <span class="stat-label">Total de Máquinas Ativas</span>
             <span class="stat-value" id="total-count">0</span>
           </div>
+          <div class="stat-card" data-status="contract" title="Notebooks ativos com contrato Locadora (devolvidos não contam)">
+            <span class="stat-label">No Contrato</span>
+            <span class="stat-value" id="contract-count" style="color: #5eead4;">0</span>
+            <span class="stat-sub" id="contract-value"></span>
+          </div>
           <div class="stat-card" data-status="stock">
             <span class="stat-label">No Estoque</span>
             <span class="stat-value" id="stock-count" style="color: var(--success);">0</span>
@@ -130,11 +135,6 @@
           <div class="stat-card" data-status="broken">
             <span class="stat-label">Com Defeito</span>
             <span class="stat-value" id="broken-count" style="color: #a5b4fc;">0</span>
-          </div>
-          <div class="stat-card" data-status="contract" title="Notebooks ativos com contrato Locadora (devolvidos não contam)">
-            <span class="stat-label">No Contrato</span>
-            <span class="stat-value" id="contract-count" style="color: #5eead4;">0</span>
-            <span class="stat-sub" id="contract-value"></span>
           </div>
           <div class="stat-card" data-status="reverse">
             <span class="stat-label">Reversas</span>
@@ -168,17 +168,17 @@
           <table id="inventory-table">
             <thead>
               <tr>
-                <th style="width: 40px;"><input type="checkbox" id="select-all" /></th>
+                <th class="col-check"><input type="checkbox" id="select-all" /></th>
                 <th class="sortable" data-sort="serial">Nº de Série</th>
                 <th class="sortable" data-sort="model">Modelo</th>
-                <th class="sortable" data-sort="user">Usuário</th>
-                <th class="sortable" data-sort="area">Área</th>
-                <th class="sortable" data-sort="delivery_date">Entrega</th>
-                <th class="sortable" data-sort="return_date">Devolução</th>
-                <th class="sortable" data-sort="valor_mensal">Valor/mês</th>
-                <th class="sortable" data-sort="fim_contrato">Fim do contrato</th>
-                <th class="sortable" data-sort="situacao">Situação</th>
-                <th>Ações</th>
+                <th class="sortable col-wide" data-sort="user">Usuário</th>
+                <th class="sortable col-wide" data-sort="area">Área</th>
+                <th class="sortable col-center" data-sort="delivery_date">Entrega</th>
+                <th class="sortable col-center" data-sort="return_date">Devolução</th>
+                <th class="sortable col-center" data-sort="valor_mensal">Valor/mês</th>
+                <th class="sortable col-center" data-sort="fim_contrato">Fim do contrato</th>
+                <th class="sortable col-center" data-sort="situacao">Situação</th>
+                <th class="col-actions">Ações</th>
               </tr>
             </thead>
             <tbody id="inventory-body">
@@ -226,11 +226,11 @@
               <tr>
                 <th class="sortable" data-sort="imei">IMEI / Nº de Série</th>
                 <th class="sortable" data-sort="model">Modelo</th>
-                <th class="sortable" data-sort="user">Usuário</th>
-                <th class="sortable" data-sort="valor_mensal">Valor/mês</th>
-                <th class="sortable" data-sort="fim_contrato">Fim do contrato</th>
-                <th class="sortable" data-sort="situacao">Situação</th>
-                <th>Ações</th>
+                <th class="sortable col-wide" data-sort="user">Usuário</th>
+                <th class="sortable col-center" data-sort="valor_mensal">Valor/mês</th>
+                <th class="sortable col-center" data-sort="fim_contrato">Fim do contrato</th>
+                <th class="sortable col-center" data-sort="situacao">Situação</th>
+                <th class="col-actions">Ações</th>
               </tr>
             </thead>
             <tbody id="celulares-body">
@@ -277,10 +277,10 @@
               <tr>
                 <th class="sortable" data-sort="serial">Nº de Série</th>
                 <th class="sortable" data-sort="model">Modelo</th>
-                <th class="sortable" data-sort="valor_mensal">Valor/mês</th>
-                <th class="sortable" data-sort="fim_contrato">Fim do contrato</th>
-                <th class="sortable" data-sort="situacao">Situação</th>
-                <th>Ações</th>
+                <th class="sortable col-center" data-sort="valor_mensal">Valor/mês</th>
+                <th class="sortable col-center" data-sort="fim_contrato">Fim do contrato</th>
+                <th class="sortable col-center" data-sort="situacao">Situação</th>
+                <th class="col-actions">Ações</th>
               </tr>
             </thead>
             <tbody id="monitores-body">
@@ -306,9 +306,9 @@
                 <th>Tipo</th>
                 <th>Nº de Série</th>
                 <th>Modelo</th>
-                <th>Devolvido em</th>
+                <th class="col-center">Devolvido em</th>
                 <th>Observações</th>
-                <th style="width: 80px;">Ações</th>
+                <th class="col-actions">Ações</th>
               </tr>
             </thead>
             <tbody id="devolvidos-body"></tbody>

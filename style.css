@@ -473,6 +473,11 @@ th {
   z-index: 10;
   border-bottom: 2px solid var(--glass-border);
   user-select: none;
+  /* Todos os cabeçalhos iguais: mesma letra, numa linha só, com a seta de ordenação ao lado. */
+  font-family: inherit;
+  line-height: 1.2;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 
 /* Table Hover Animations */
@@ -485,36 +490,17 @@ td {
   transition: background-color 0.2s ease;
 }
 
-/* Ajustes de Colunas Fluidas (Notebooks) */
-#inventory-table th:nth-child(1), #inventory-table td:nth-child(1) { width: 40px; text-align: center; } /* Checkbox */
-#inventory-table th:nth-child(2), #inventory-table td:nth-child(2) { min-width: 120px; font-family: monospace; font-weight: 500; } /* Serial */
-#inventory-table th:nth-child(3), #inventory-table td:nth-child(3) { min-width: 110px; } /* Modelo */
-#inventory-table th:nth-child(4), #inventory-table td:nth-child(4) { min-width: 180px; } /* Usuário */
-#inventory-table th:nth-child(5), #inventory-table td:nth-child(5) { min-width: 160px; } /* Área */
-#inventory-table th:nth-child(6), #inventory-table td:nth-child(6),
-#inventory-table th:nth-child(7), #inventory-table td:nth-child(7) { min-width: 110px; text-align: center; color: var(--text-secondary); font-size: 0.85rem; } /* Datas */
-#inventory-table th:nth-child(8), #inventory-table td:nth-child(8) { width: 120px; text-align: center; } /* Situação */
-#inventory-table th:nth-child(9), #inventory-table td:nth-child(9) { width: 50px; text-align: center; } /* Ações */
-
-/* Ajuste fino nos cabeçalhos para acompanhar o alinhamento */
-#inventory-table th:nth-child(6), #inventory-table th:nth-child(7), #inventory-table th:nth-child(8) { text-align: center; }
-
-/* Ajustes de Colunas Fluidas (Celulares) */
-#celulares-table { table-layout: fixed; }
-#celulares-table th:nth-child(1), #celulares-table td:nth-child(1) { width: 26%; } /* IMEI */
-#celulares-table td:nth-child(1) { font-family: monospace; font-weight: 500; }
-#celulares-table th:nth-child(2), #celulares-table td:nth-child(2) { width: 24%; } /* Modelo */
-#celulares-table th:nth-child(3), #celulares-table td:nth-child(3) { width: 26%; } /* Usuário */
-#celulares-table th:nth-child(4), #celulares-table td:nth-child(4) { width: 14%; text-align: center; } /* Situação */
-#celulares-table th:nth-child(5), #celulares-table td:nth-child(5) { width: 10%; text-align: center; } /* Ações */
-
-/* Ajustes de Colunas Fluidas (Monitores) */
-#monitores-table { table-layout: fixed; }
-#monitores-table th:nth-child(1), #monitores-table td:nth-child(1) { width: 36%; } /* Serial */
-#monitores-table td:nth-child(1) { font-family: monospace; font-weight: 500; }
-#monitores-table th:nth-child(2), #monitores-table td:nth-child(2) { width: 38%; } /* Modelo */
-#monitores-table th:nth-child(3), #monitores-table td:nth-child(3) { width: 16%; text-align: center; } /* Situação */
-#monitores-table th:nth-child(4), #monitores-table td:nth-child(4) { width: 10%; text-align: center; } /* Ações */
+/*
+ * Colunas: o cabeçalho e as células da mesma coluna usam a mesma classe, então o alinhamento fica igual em
+ * todas as tabelas (notebooks, reversas, celulares, monitores e devolvidos), mesmo quando as colunas mudam.
+ */
+.col-check { width: 40px; text-align: center; }
+.col-center { text-align: center; }
+.col-actions { width: 80px; text-align: center; white-space: nowrap; }
+/* Nomes e áreas sem quebrar em várias linhas */
+.col-wide { min-width: 160px; }
+td.col-serial { font-family: monospace; font-weight: 500; white-space: nowrap; }
+td.col-date { color: var(--text-secondary); font-size: 0.85rem; white-space: nowrap; }
 
 tr:last-child td {
   border-bottom: none;
@@ -535,9 +521,12 @@ tr:hover td {
 }
 
 .sortable::after {
-  content: ' ↕';
-  opacity: 0.3;
-  margin-left: 5px;
+  content: '↕';
+  display: inline-block;
+  width: 0.75em;
+  margin-left: 0.35rem;
+  opacity: 0.35;
+  text-align: center;
 }
 
 /* Modern Badges */
@@ -808,8 +797,8 @@ select option {
 .devolvidos-action { padding: 0.35rem 0.7rem; font-size: 0.75rem; border-radius: 8px; margin-right: 0.35rem; }
 
 /* ─── Ordenação e filtro de fim do contrato ─── */
-.sortable.sort-asc::after  { content: ' ↑'; opacity: 0.9; }
-.sortable.sort-desc::after { content: ' ↓'; opacity: 0.9; }
+.sortable.sort-asc::after  { content: '↑'; opacity: 0.9; }
+.sortable.sort-desc::after { content: '↓'; opacity: 0.9; }
 .contract-filter {
   height: 3.5rem;
   padding: 0 1rem;
