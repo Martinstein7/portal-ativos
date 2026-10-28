@@ -7,6 +7,7 @@
 export interface ContractFields {
   contrato: string;            // número da proposta; '' = fora do contrato
   valor_mensal: number | null; // R$/mês na assinatura
+  inicio_contrato?: string;    // 'AAAA-MM-DD': assinatura ou instalação, o que vier depois; '' = não informado
   fim_contrato: string;        // 'AAAA-MM', 'fora' ou '' (não informado)
 }
 
@@ -16,6 +17,7 @@ export const CONTRATO_ESTIMADO = 'LOCADORA-ESTIMADO';
 export interface ContractInfo {
   id: string;
   label: string;
+  inicio?: string;        // 'AAAA-MM-DD', data de assinatura
   fim: string;            // 'AAAA-MM'
   valor?: number;         // preço único (quando o contrato tem um só modelo)
 }
@@ -58,13 +60,13 @@ export function findContract(id: string): ContractInfo | undefined {
 export function lookupBySerial(serial: string): ContractFields | null {
   const code = INDEX_ANEXO.get(normalizeSerial(serial || ''));
   if (!code || !anexo) return null;
-  return { contrato: anexo.contrato, valor_mensal: anexo.precos[code] ?? null, fim_contrato: anexo.fim };
+  return { contrato: anexo.contrato, valor_mensal: anexo.precos[code] ?? null, inicio_contrato: findContract(anexo.contrato)?.inicio || '', fim_contrato: anexo.fim };
 }
 
 /** Preenche itens ainda sem informação: pelo catálogo, ou como "fora do contrato". */
 export function withContractDefaults<T extends Partial<ContractFields>>(item: T, serial: string): T & ContractFields {
   if (item.fim_contrato) {
-    return { ...item, contrato: item.contrato || '', valor_mensal: item.valor_mensal ?? null, fim_contrato: item.fim_contrato };
+    return { ...item, contrato: item.contrato || '', valor_mensal: item.valor_mensal ?? null, inicio_contrato: item.inicio_contrato || '', fim_contrato: item.fim_contrato };
   }
   return { ...item, ...(lookupBySerial(serial) || { contrato: '', valor_mensal: null, fim_contrato: FORA_DO_CONTRATO }) };
 }
@@ -91,6 +93,12 @@ export function parseFim(text: string): string {
   m = /^([a-zç]{3})[a-zç]*\/(\d{4})$/.exec(t);
   if (m && MESES.includes(m[1])) return `${m[2]}-${String(MESES.indexOf(m[1]) + 1).padStart(2, '0')}`;
   return '';
+}
+
+/** 'AAAA-MM-DD' → 'DD/MM/AAAA'; vazio → '-'. */
+export function formatInicio(inicio: string | undefined): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(inicio || '');
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '-';
 }
 
 export function formatValor(valor: number | null | undefined): string {

@@ -10,7 +10,7 @@ import type { Monitor } from './services/monitores';
 import { shortModel } from './modelo';
 import { initProtocolo } from './protocolo';
 import { fetchCatalogo } from './services/catalogo';
-import { CONTRATOS, FORA_DO_CONTRATO, CONTRATO_ESTIMADO, findContract, lookupBySerial, formatFim, formatValor, fimStatus, type ContractFields } from './contratos';
+import { CONTRATOS, FORA_DO_CONTRATO, CONTRATO_ESTIMADO, findContract, lookupBySerial, formatFim, formatInicio, formatValor, fimStatus, type ContractFields } from './contratos';
 
 // ─── SECURITY CONFIG ───────────────────────────────────────────────────────────
 const ALLOWED_SORT_COLUMNS = ['serial', 'model', 'user', 'area', 'delivery_date', 'return_date', 'valor_mensal', 'fim_contrato', 'situacao'];
@@ -174,34 +174,37 @@ function contractInputs(prefix: string) {
   return {
     select: document.getElementById(`${prefix}-contrato`) as HTMLSelectElement,
     valor:  document.getElementById(`${prefix}-valor`)    as HTMLInputElement,
+    inicio: document.getElementById(`${prefix}-inicio`)   as HTMLInputElement,
     fim:    document.getElementById(`${prefix}-fim`)      as HTMLInputElement,
   };
 }
 
 function syncContractInputsEnabled(prefix: string) {
-  const { select, valor, fim } = contractInputs(prefix);
+  const { select, valor, inicio, fim } = contractInputs(prefix);
   const fora = select.value === '';
   valor.disabled = fora;
+  inicio.disabled = fora;
   fim.disabled = fora;
-  if (fora) { valor.value = ''; fim.value = ''; }
+  if (fora) { valor.value = ''; inicio.value = ''; fim.value = ''; }
 }
 
 function fillContractInputs(prefix: string, item: Partial<ContractFields> | null) {
-  const { select, valor, fim } = contractInputs(prefix);
+  const { select, valor, inicio, fim } = contractInputs(prefix);
   const id = item?.contrato || '';
   // Contrato gravado que não está no catálogo: mostra mesmo assim
   if (id && !findContract(id)) select.add(new Option(id, id));
   select.value = id;
   valor.value = item?.valor_mensal != null ? String(item.valor_mensal) : '';
+  inicio.value = item?.inicio_contrato || '';
   fim.value = item?.fim_contrato && item.fim_contrato !== FORA_DO_CONTRATO ? item.fim_contrato : '';
   syncContractInputsEnabled(prefix);
 }
 
 function readContractInputs(prefix: string): ContractFields {
-  const { select, valor, fim } = contractInputs(prefix);
-  if (!select.value) return { contrato: '', valor_mensal: null, fim_contrato: FORA_DO_CONTRATO };
+  const { select, valor, inicio, fim } = contractInputs(prefix);
+  if (!select.value) return { contrato: '', valor_mensal: null, inicio_contrato: '', fim_contrato: FORA_DO_CONTRATO };
   const num = parseFloat(valor.value);
-  return { contrato: select.value, valor_mensal: Number.isFinite(num) ? num : null, fim_contrato: fim.value };
+  return { contrato: select.value, valor_mensal: Number.isFinite(num) ? num : null, inicio_contrato: inicio.value, fim_contrato: fim.value };
 }
 
 /** Opções do select: "Fora do contrato" + contratos do catálogo (carregado após o login). */
@@ -222,7 +225,7 @@ async function loadContractCatalog() {
 
 /** Liga o select de contrato e o preenchimento automático pela série. */
 function setupContractInputs(prefix: string, serialInput: HTMLInputElement) {
-  const { select, valor, fim } = contractInputs(prefix);
+  const { select, valor, inicio, fim } = contractInputs(prefix);
   populateContractSelect(select);
   select.addEventListener('change', () => {
     syncContractInputsEnabled(prefix);
@@ -231,6 +234,8 @@ function setupContractInputs(prefix: string, serialInput: HTMLInputElement) {
     const bySerial = lookupBySerial(serialInput.value);
     const valorPadrao = bySerial?.contrato === c.id ? bySerial.valor_mensal : c.valor;
     if (valorPadrao != null) valor.value = String(valorPadrao);
+    // Sugere a assinatura; se a máquina foi instalada depois, ajuste para a data de instalação
+    if (c.inicio && !inicio.value) inicio.value = c.inicio;
     if (c.fim) fim.value = c.fim;
   });
   serialInput.addEventListener('change', () => {
@@ -243,6 +248,7 @@ function contractChanges(oldItem: Partial<ContractFields>, newItem: ContractFiel
   const changes: string[] = [];
   if ((oldItem.contrato || '') !== newItem.contrato) changes.push(`Contrato: ${oldItem.contrato || 'fora'} ➔ ${newItem.contrato || 'fora'}`);
   if ((oldItem.valor_mensal ?? null) !== newItem.valor_mensal) changes.push(`Valor mensal: ${formatValor(oldItem.valor_mensal)} ➔ ${formatValor(newItem.valor_mensal)}`);
+  if ((oldItem.inicio_contrato || '') !== (newItem.inicio_contrato || '')) changes.push(`Início do contrato: ${formatInicio(oldItem.inicio_contrato)} ➔ ${formatInicio(newItem.inicio_contrato)}`);
   if ((oldItem.fim_contrato || '') !== newItem.fim_contrato) changes.push(`Fim do contrato: ${formatFim(oldItem.fim_contrato || '')} ➔ ${formatFim(newItem.fim_contrato)}`);
   return changes;
 }
@@ -362,6 +368,13 @@ function contractCells(item: Partial<ContractFields>): [HTMLTableCellElement, HT
       ? 'Vence em até 3 meses. Sem manifestação, a locação segue por prazo indeterminado.'
       : 'Prazo original encerrado. Sem renovação formal, segue por prazo indeterminado (rescisão com aviso de 30 dias).';
     tdFim.append(' ', tag);
+  }
+  if (item.inicio_contrato && status !== 'fora') {
+    const desde = document.createElement('span');
+    desde.className = 'contract-inicio';
+    desde.textContent = `desde ${formatInicio(item.inicio_contrato)}`;
+    desde.title = 'Início do contrato: assinatura ou instalação da máquina, o que vier depois';
+    tdFim.append(desde);
   }
   return [tdValor, tdFim];
 }

@@ -1023,3 +1023,6 @@ select option {
 #protocolo-table tr.aberto td { border-bottom: none; }
 .protocolo-detalhe td { padding-top: 0 !important; color: var(--text-secondary); font-size: 0.82rem; }
 .protocolo-detalhe p { margin: 0 0 0.3rem; line-height: 1.45; white-space: pre-wrap; }
+
+/* Início do contrato, embaixo do fim na mesma célula */
+.contract-inicio { display: block; margin-top: 0.15rem; font-size: 0.72rem; color: var(--text-secondary); }

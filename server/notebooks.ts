@@ -3,6 +3,7 @@ import type { Plugin } from 'vite';
 import { requireUser, readJson, sendJson, sendError, HttpError } from './auth';
 import { db, run, selectAll, AUTOR_HEADER } from './supabase';
 import { carregarCatalogo } from './catalogo';
+import { toDbDate } from './datas';
 import { withContractDefaults, type ContractFields } from '../src/contratos';
 
 type History = { date: string, user: string, notes: string, actor: string }[];
@@ -21,7 +22,8 @@ interface NotebookRow extends Partial<ContractFields> {
 }
 
 // Linha do banco: colunas em português, datas em AAAA-MM-DD (null = sem data)
-interface NotebookDb extends ContractFields {
+interface NotebookDb extends Omit<ContractFields, 'inicio_contrato'> {
+  inicio_contrato: string | null;
   id: string;
   serie: string;
   modelo: string;
@@ -44,6 +46,7 @@ function fromDb(r: NotebookDb): NotebookRow {
     notes:         r.observacoes,
     contrato:      r.contrato,
     valor_mensal:  r.valor_mensal == null ? null : Number(r.valor_mensal),
+    inicio_contrato: r.inicio_contrato || '',
     fim_contrato:  r.fim_contrato,
     is_deleted:    false,
     created_at:    new Date(r.criado_em).toISOString(),
@@ -63,19 +66,10 @@ function toDb(n: NotebookRow): Omit<NotebookDb, 'criado_em'> {
     observacoes:    n.notes || '',
     contrato:       n.contrato || '',
     valor_mensal:   n.valor_mensal ?? null,
+    inicio_contrato: toDbDate(n.inicio_contrato),
     fim_contrato:   n.fim_contrato || '',
     historico:      n.history || [],
   };
-}
-
-// O portal manda AAAA-MM-DD (campos de data) ou DD/MM/AAAA (data de hoje); '-' = sem data
-function toDbDate(text: string | undefined): string | null {
-  const t = (text || '').trim();
-  if (!t || t === '-') return null;
-  const br = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t);
-  const iso = br ? `${br[3]}-${br[2].padStart(2, '0')}-${br[1].padStart(2, '0')}` : t;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) throw new HttpError(400, `Data inválida: "${t}". Use DD/MM/AAAA.`);
-  return iso;
 }
 
 function sortNewestFirst(list: NotebookRow[]): NotebookRow[] {

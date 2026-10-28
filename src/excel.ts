@@ -1,5 +1,5 @@
 import ExcelJS from 'exceljs';
-import { formatFim, type ContractFields } from './contratos';
+import { formatFim, formatInicio, type ContractFields } from './contratos';
 import type { Celular } from './services/celulares';
 import type { Monitor } from './services/monitores';
 
@@ -74,16 +74,18 @@ type ExportColumn = { header: string, key: string, width: number, wrap?: boolean
 
 // Colunas de contrato, iguais nas três exportações
 const CONTRACT_COLUMNS: ExportColumn[] = [
-  { header: 'Contrato',           key: 'contrato',      width: 22 },
-  { header: 'Valor mensal (R$)',  key: 'valor_mensal',  width: 16 },
-  { header: 'Fim do contrato',    key: 'fim_contrato',  width: 18 },
+  { header: 'Contrato',           key: 'contrato',        width: 22 },
+  { header: 'Valor mensal (R$)',  key: 'valor_mensal',    width: 16 },
+  { header: 'Início do contrato', key: 'inicio_contrato', width: 18 },
+  { header: 'Fim do contrato',    key: 'fim_contrato',    width: 18 },
 ];
 
 function contractValues(item: Partial<ContractFields>) {
   return {
-    contrato:     item.contrato || '',
-    valor_mensal: item.valor_mensal ?? null,
-    fim_contrato: item.fim_contrato ? formatFim(item.fim_contrato) : ''
+    contrato:        item.contrato || '',
+    valor_mensal:    item.valor_mensal ?? null,
+    inicio_contrato: item.inicio_contrato ? formatInicio(item.inicio_contrato) : '',
+    fim_contrato:    item.fim_contrato ? formatFim(item.fim_contrato) : ''
   };
 }
 

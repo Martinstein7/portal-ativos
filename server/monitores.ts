@@ -4,6 +4,7 @@ import type { Plugin } from 'vite';
 import { requireUser, readJson, sendJson, sendError, HttpError } from './auth';
 import { replaceTable, selectAll } from './supabase';
 import { carregarCatalogo } from './catalogo';
+import { toDbDate } from './datas';
 import { withContractDefaults, type ContractFields } from '../src/contratos';
 
 type History = { date: string, user: string, notes: string, actor: string }[];
@@ -19,8 +20,9 @@ interface MonitorRow extends Partial<ContractFields> {
   history: History;
 }
 
-// Linha do banco: colunas em português
-interface MonitorDb extends ContractFields {
+// Linha do banco: colunas em português, início do contrato em AAAA-MM-DD (null = sem data)
+interface MonitorDb extends Omit<ContractFields, 'inicio_contrato'> {
+  inicio_contrato: string | null;
   id: string;
   serie: string;
   modelo: string;
@@ -38,6 +40,7 @@ function fromDb(r: MonitorDb): MonitorRow {
     notes:        r.observacoes,
     contrato:     r.contrato,
     valor_mensal: r.valor_mensal == null ? null : Number(r.valor_mensal),
+    inicio_contrato: r.inicio_contrato || '',
     fim_contrato: r.fim_contrato,
     history:      r.historico,
   }, r.serie);
@@ -52,6 +55,7 @@ function toDb(m: MonitorRow): MonitorDb {
     observacoes:  m.notes || '',
     contrato:     m.contrato || '',
     valor_mensal: m.valor_mensal ?? null,
+    inicio_contrato: toDbDate(m.inicio_contrato),
     fim_contrato: m.fim_contrato || '',
     historico:    m.history || [],
   };

@@ -4,6 +4,7 @@ import type { Plugin } from 'vite';
 import { requireUser, readJson, sendJson, sendError, HttpError } from './auth';
 import { replaceTable, selectAll } from './supabase';
 import { carregarCatalogo } from './catalogo';
+import { toDbDate } from './datas';
 import { withContractDefaults, type ContractFields } from '../src/contratos';
 
 type History = { date: string, user: string, notes: string, actor: string }[];
@@ -20,8 +21,9 @@ interface CelularRow extends Partial<ContractFields> {
   history: History;
 }
 
-// Linha do banco: colunas em português
-interface CelularDb extends ContractFields {
+// Linha do banco: colunas em português, início do contrato em AAAA-MM-DD (null = sem data)
+interface CelularDb extends Omit<ContractFields, 'inicio_contrato'> {
+  inicio_contrato: string | null;
   id: string;
   imei: string;
   modelo: string;
@@ -41,6 +43,7 @@ function fromDb(r: CelularDb): CelularRow {
     notes:        r.observacoes,
     contrato:     r.contrato,
     valor_mensal: r.valor_mensal == null ? null : Number(r.valor_mensal),
+    inicio_contrato: r.inicio_contrato || '',
     fim_contrato: r.fim_contrato,
     history:      r.historico,
   }, r.imei);
@@ -56,6 +59,7 @@ function toDb(c: CelularRow): CelularDb {
     observacoes:  c.notes || '',
     contrato:     c.contrato || '',
     valor_mensal: c.valor_mensal ?? null,
+    inicio_contrato: toDbDate(c.inicio_contrato),
     fim_contrato: c.fim_contrato || '',
     historico:    c.history || [],
   };
