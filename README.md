@@ -27,33 +27,54 @@ Roda numa máquina da empresa e fica acessível pela rede interna.
 
 ## Como rodar
 
-Requisitos: Node.js 20 ou mais recente.
+Requisitos: Node.js 20 ou mais recente e acesso ao projeto do portal no Supabase.
 
 ```bash
 npm install
-cp .env.example .env   # e preencha ADMIN_EMAIL
+cp .env.example .env   # e preencha as três variáveis
 npm run dev
 ```
 
+| Variável | Onde encontrar |
+|---|---|
+| `SUPABASE_URL` | Supabase → Project Settings → Data API → Project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API Keys → secret key (`sb_secret_...`) |
+| `ADMIN_EMAIL` | e-mail do primeiro admin, usado só com o banco vazio |
+
 O portal abre em `http://localhost:5173`. O terminal também mostra o endereço na rede local, que pode ser compartilhado com a equipe.
 
-Na primeira execução, o terminal mostra um **link de convite** para o admin definido em `ADMIN_EMAIL`. Esse link aparece só enquanto o admin não tiver definido a senha.
+Num banco novo, sem nenhum usuário, o terminal mostra um **link de convite** para o admin definido em `ADMIN_EMAIL`. Esse link aparece só enquanto o admin não tiver definido a senha.
 
 ## Onde ficam os dados
 
-O servidor do Vite também funciona como API (pasta `server/`). Os dados ficam em arquivos na raiz do projeto, **fora do git**:
+O servidor do Vite também funciona como API (pasta `server/`). Os dados ficam no **Supabase**, um banco Postgres na nuvem:
 
-| Arquivo | Conteúdo |
+| Tabela | Conteúdo |
 |---|---|
-| `Notebooks.xlsx` | inventário de notebooks |
-| `Celulares.xlsx` | inventário de celulares |
-| `Monitores.xlsx` | inventário de monitores |
-| `usuarios.json` | usuários, com senha em hash scrypt, e a chave das sessões |
-| `data/contratos.json` | catálogo de contratos: propostas, preços e números de série |
+| `notebooks` | inventário de notebooks, com o histórico de cada um |
+| `celulares` | inventário de celulares |
+| `monitores` | inventário de monitores |
+| `usuarios_portal` | acessos ao portal, com senha em hash scrypt |
+| `configuracoes` | `segredo_sessao` (chave que assina os logins) e `catalogo_contratos` (propostas, preços e números de série) |
 
-As planilhas podem ser abertas no Excel. Feche o arquivo antes de salvar algo pelo portal: com a planilha aberta, a gravação falha.
+- **Só o servidor acessa o banco**, com a chave secreta do `.env`. O RLS está ligado e sem políticas, então a chave pública não lê nada. O navegador fala só com `/api/...`.
+- **Os dados podem ser vistos e editados no painel do Supabase** (Table Editor). Depois de mudar o catálogo de contratos por lá, reinicie o portal, porque ele lê o catálogo uma vez por subida.
+- **Para criar o banco do zero**, cole [supabase/schema.sql](supabase/schema.sql) no SQL Editor do projeto e clique em Run.
 
-### Formato de `data/contratos.json`
+### Cuidados com o banco
+
+- **O projeto pertence a uma organização da empresa no Supabase, não a uma pessoa.** Mantenha sempre pelo menos dois Owners (Organization Settings → Team). Para passar o portal adiante, convide a pessoa nova como Owner. Só depois que ela aceitar, quem está saindo deixa a organização.
+- **No plano gratuito, o projeto pausa** depois de cerca de uma semana sem uso, e só um membro da organização consegue reativá-lo pelo painel.
+- **O plano gratuito não faz backup automático.** Exporte o Excel pelo portal de tempos em tempos e guarde numa pasta da empresa.
+- **Para trocar a chave secreta**, crie uma nova em API Keys, coloque no `.env`, reinicie o portal e apague a antiga. Faça isso também se a chave vazar.
+
+### Migração das planilhas (28/10/2026)
+
+Até outubro de 2026, os dados ficavam em `Notebooks.xlsx`, `Celulares.xlsx`, `Monitores.xlsx`, `usuarios.json` e `data/contratos.json`. Eles foram copiados para o banco com [scripts/migrar-para-supabase.mjs](scripts/migrar-para-supabase.mjs), que confere campo a campo o que gravou. Os arquivos antigos ficam só como backup, fora do git.
+
+### Formato do catálogo de contratos
+
+Fica em `configuracoes`, na linha `catalogo_contratos`, coluna `valor`:
 
 ```json
 {
@@ -69,27 +90,32 @@ As planilhas podem ser abertas no Excel. Feche o arquivo antes de salvar algo pe
 }
 ```
 
-Sem esse arquivo o portal funciona normalmente. Só o preenchimento automático de contratos fica desligado.
+Sem essa linha o portal funciona normalmente. Só o preenchimento automático de contratos fica desligado.
 
 ## Estrutura
 
 ```
-index.html            telas, abas e formulários
-style.css             estilos e temas
-src/main.ts           lógica da interface
-src/contratos.ts      regras de contrato (vencimento, formatação, catálogo)
-src/modelo.ts         nomes curtos de modelo para as tabelas
-src/excel.ts          importação e exportação de Excel
-src/services/         chamadas à API do servidor
-server/auth.ts        login, sessões, convites e permissões
-server/notebooks.ts   API e planilha de notebooks
-server/planilha.ts    leitura e gravação comuns às planilhas
-server/catalogo.ts    carga e entrega do catálogo de contratos
-vite.config.ts        servidor de desenvolvimento e API de celulares e monitores
+index.html                       telas, abas e formulários
+style.css                        estilos e temas
+src/main.ts                      lógica da interface
+src/contratos.ts                 regras de contrato (vencimento, formatação, catálogo)
+src/modelo.ts                    nomes curtos de modelo para as tabelas
+src/excel.ts                     importação e exportação de Excel
+src/services/                    chamadas à API do servidor
+server/supabase.ts               conexão com o banco e ajudantes de leitura e gravação
+server/auth.ts                   login, sessões, convites e permissões
+server/notebooks.ts              API de notebooks
+server/celulares.ts              API de celulares
+server/monitores.ts              API de monitores
+server/catalogo.ts               carga e entrega do catálogo de contratos
+supabase/schema.sql              tabelas do banco
+scripts/migrar-para-supabase.mjs migração única das planilhas para o banco
+vite.config.ts                   servidor de desenvolvimento, que liga as APIs
 ```
 
 ## Segurança
 
-- Nenhum dado real vai para o repositório: planilhas, usuários, contratos, PDFs, backups e `.env` estão no `.gitignore`.
+- Nenhum dado real vai para o repositório: `.env`, planilhas, PDFs e backups estão no `.gitignore`.
+- A chave secreta do Supabase fica só no `.env` do servidor, nunca com prefixo `VITE_`, que a mandaria para o navegador.
 - Todas as rotas da API exigem login. Gravar exige nível Editor, e gerenciar usuários exige Admin.
 - O portal foi feito para a **rede interna**. Para expô-lo na internet, coloque-o atrás de HTTPS.
