@@ -9,7 +9,11 @@ Roda numa máquina da empresa e fica acessível pela rede interna.
 - **Barra lateral** com a navegação: Notebooks, Celulares, Monitores e Devolvidos (inventário), Lembretes e Relatório (acompanhamento), e o menu Opções no rodapé. Em telas estreitas, ela vira uma faixa no topo.
 - **Inventário por tipo de equipamento.** Notebooks, Celulares e Monitores, mais **Devolvidos**, que reúne o que já voltou para a locadora.
 - **Situações.** Em uso, estoque, treinamento, defeito, perdido e reversa. Cada mudança fica no **histórico** do equipamento, com data e autor.
-- **Contratos.** Cada equipamento tem contrato, valor mensal e fim do contrato.
+- **Contratos.** Cada equipamento tem contrato, valor mensal, início e fim do contrato.
+  - O início é o que vier depois entre a assinatura do contrato e a instalação da máquina. Na tabela, aparece embaixo do fim ("desde 09/01/2024").
+    - 00001 e 00002 foram assinados em 02/01/2023, e o 00003 em 01/02/2024.
+    - Nos estimados, que não têm proposta, o início é a instalação.
+    - Ao escolher um contrato no formulário, o início vem preenchido com a assinatura. Ajuste para a data de instalação se a máquina chegou depois.
   - Etiquetas destacam o que **vence em breve** (até 3 meses) ou já está em **prazo indeterminado**.
   - Valores que não vêm de uma proposta localizada aparecem como **estimados**.
   - O card **No Contrato** soma as máquinas e o valor mensal.
@@ -90,6 +94,8 @@ O histórico anterior ao protocolo (1.006 registros, de 2022 a 27/10/2026) foi l
 - os 41 notebooks do controle antigo que não estão mais no portal;
 - a aba TROCAS de `Controle_2026.xlsx`, com a data do arquivo, porque a planilha não tem data por linha.
 
+O início do contrato de cada equipamento (346 itens) foi preenchido com [scripts/preencher-inicio-contrato.mjs](scripts/preencher-inicio-contrato.mjs). Ele usa as datas de assinatura dos PDFs "Contrato Locadora 1" e "2" e a data de instalação que o relatório da Locadora deixou no histórico de cada máquina. Esse script nunca sobrescreve um início já preenchido.
+
 ### Formato do catálogo de contratos
 
 Fica em `configuracoes`, na linha `catalogo_contratos`, coluna `valor`:
@@ -122,6 +128,7 @@ src/excel.ts                     importação e exportação de Excel
 src/protocolo.ts                 telas de relatório e lembretes, e o resumo de cada registro
 src/services/                    chamadas à API do servidor
 server/supabase.ts               conexão com o banco e ajudantes de leitura e gravação
+server/datas.ts                  conversão das datas do portal para o banco
 server/auth.ts                   login, sessões, convites e permissões
 server/notebooks.ts              API de notebooks
 server/celulares.ts              API de celulares
@@ -132,6 +139,7 @@ server/catalogo.ts               carga e entrega do catálogo de contratos
 supabase/schema.sql              tabelas e gatilhos do banco
 scripts/migrar-para-supabase.mjs migração única das planilhas para o banco
 scripts/importar-historico-protocolo.mjs  importação única do histórico antigo para o protocolo
+scripts/preencher-inicio-contrato.mjs     preenchimento único do início do contrato
 vite.config.ts                   servidor de desenvolvimento, que liga as APIs
 ```
 

@@ -17,7 +17,7 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const GRAVAR = process.argv.includes('--gravar');
 process.loadEnvFile(path.join(ROOT, '.env'));
 const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
-const AUTOR = 'sistema (preenchimento do início do contrato)';
+const AUTOR = 'sistema (preenchimento do inicio do contrato)'; // cabeçalho HTTP: sem acento
 
 const ASSINATURA = {
   'LC20230101M-00001': '2023-01-02',
