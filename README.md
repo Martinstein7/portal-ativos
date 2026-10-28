@@ -13,6 +13,13 @@ Roda numa máquina da empresa e fica acessível pela rede interna.
   - Valores que não vêm de uma proposta localizada aparecem como **estimados**.
   - O card **No Contrato** soma as máquinas e o valor mensal.
 - **Preenchimento automático.** Ao digitar a série de um equipamento que está no catálogo de contratos, os campos de contrato se preenchem sozinhos.
+- **Protocolo.** A aba 📋 Protocolo registra tudo o que acontece com os equipamentos, sem ninguém precisar lembrar:
+  - Cada cadastro, exclusão e campo alterado vira um registro com quem fez, quando e o antes e depois. Exemplo: "Status alterado para ESTOQUE (antes estava com Fulano (Vendas))".
+  - O registro é feito pelo próprio banco, por gatilhos, então pega até edições feitas direto no painel do Supabase. Essas aparecem com o autor "painel do Supabase".
+  - **Novo registro** anota o que não muda nenhum campo, como um envio para conserto ou uma conversa com a locadora.
+  - Há filtros por tipo, período e pesquisa, e a exportação para Excel leva o que estiver filtrado.
+  - O histórico anterior ao protocolo foi importado com o tipo "Histórico".
+- **Lembretes.** A aba 🔔 Lembretes mostra o que foi agendado (retiradas, entregas e outras tarefas) e os contratos que vencem em até 3 meses ou já venceram. O número na aba conta os lembretes atrasados ou para hoje. Agendar, remarcar, concluir e excluir também entram no protocolo.
 - **Login local** com três níveis de acesso:
 
   | Nível | O que pode fazer |
@@ -56,6 +63,10 @@ O servidor do Vite também funciona como API (pasta `server/`). Os dados ficam n
 | `monitores` | inventário de monitores |
 | `usuarios_portal` | acessos ao portal, com senha em hash scrypt |
 | `configuracoes` | `segredo_sessao` (chave que assina os logins) e `catalogo_contratos` (propostas, preços e números de série) |
+| `protocolo` | registro de tudo o que aconteceu: automático (gatilhos), manual ou histórico importado. O portal não edita nem apaga registros |
+| `lembretes` | agendamentos com data, quem criou e quem concluiu |
+
+O autor de cada registro automático vem do cabeçalho `x-portal-autor`, que o servidor envia com o e-mail de quem está logado. Uma gravação nova no servidor também precisa enviá-lo (ver `AUTOR_HEADER` em `server/supabase.ts`).
 
 - **Só o servidor acessa o banco**, com a chave secreta do `.env`. O RLS está ligado e sem políticas, então a chave pública não lê nada. O navegador fala só com `/api/...`.
 - **Os dados podem ser vistos e editados no painel do Supabase** (Table Editor). Depois de mudar o catálogo de contratos por lá, reinicie o portal, porque ele lê o catálogo uma vez por subida.
@@ -70,7 +81,12 @@ O servidor do Vite também funciona como API (pasta `server/`). Os dados ficam n
 
 ### Migração das planilhas (28/10/2026)
 
-Até outubro de 2026, os dados ficavam em `Notebooks.xlsx`, `Celulares.xlsx`, `Monitores.xlsx`, `usuarios.json` e `data/contratos.json`. Eles foram copiados para o banco com [scripts/migrar-para-supabase.mjs](scripts/migrar-para-supabase.mjs), que confere campo a campo o que gravou. Os arquivos antigos ficam só como backup, fora do git.
+Até outubro de 2026, os dados ficavam em `Notebooks.xlsx`, `Celulares.xlsx`, `Monitores.xlsx`, `usuarios.json` e `data/contratos.json`. Eles foram copiados para o banco com [scripts/migrar-para-supabase.mjs](scripts/migrar-para-supabase.mjs), que confere campo a campo o que gravou. Os arquivos antigos ficam só como backup em `backups/`, fora do git.
+
+O histórico anterior ao protocolo (1.006 registros, de 2022 a 27/10/2026) foi levado para a tabela `protocolo` com [scripts/importar-historico-protocolo.mjs](scripts/importar-historico-protocolo.mjs). Entraram três fontes:
+- o histórico guardado em cada equipamento;
+- os 41 notebooks do controle antigo que não estão mais no portal;
+- a aba TROCAS de `Controle_2026.xlsx`, com a data do arquivo, porque a planilha não tem data por linha.
 
 ### Formato do catálogo de contratos
 
@@ -101,15 +117,19 @@ src/main.ts                      lógica da interface
 src/contratos.ts                 regras de contrato (vencimento, formatação, catálogo)
 src/modelo.ts                    nomes curtos de modelo para as tabelas
 src/excel.ts                     importação e exportação de Excel
+src/protocolo.ts                 abas de protocolo e lembretes
 src/services/                    chamadas à API do servidor
 server/supabase.ts               conexão com o banco e ajudantes de leitura e gravação
 server/auth.ts                   login, sessões, convites e permissões
 server/notebooks.ts              API de notebooks
 server/celulares.ts              API de celulares
 server/monitores.ts              API de monitores
+server/protocolo.ts              API do protocolo (lista e registros manuais)
+server/lembretes.ts              API dos lembretes
 server/catalogo.ts               carga e entrega do catálogo de contratos
-supabase/schema.sql              tabelas do banco
+supabase/schema.sql              tabelas e gatilhos do banco
 scripts/migrar-para-supabase.mjs migração única das planilhas para o banco
+scripts/importar-historico-protocolo.mjs  importação única do histórico antigo para o protocolo
 vite.config.ts                   servidor de desenvolvimento, que liga as APIs
 ```
 
