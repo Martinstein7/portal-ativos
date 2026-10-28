@@ -56,6 +56,13 @@ npm run dev
 
 O portal abre em `http://localhost:5173`. O terminal também mostra o endereço na rede local, que pode ser compartilhado com a equipe.
 
+### No dia a dia, sem abrir o projeto
+
+- **Ligar:** dois cliques em `iniciar-portal.vbs`, ou num atalho para ele na Área de Trabalho. Se o portal já estiver no ar, só abre o navegador. Se não, liga o servidor em segundo plano, sem janela, e abre o navegador quando ele responder.
+- **Desligar:** dois cliques em `parar-portal.cmd`. Quem estiver usando perde o acesso até alguém ligar de novo.
+- **Endereço para a equipe:** fica em `portal.log`, na linha `Network`. O IP vem da rede (DHCP) e pode mudar quando a máquina troca de rede ou reinicia.
+- O portal só fica no ar enquanto esta máquina estiver ligada e com o servidor rodando.
+
 Num banco novo, sem nenhum usuário, o terminal mostra um **link de convite** para o admin definido em `ADMIN_EMAIL`. Esse link aparece só enquanto o admin não tiver definido a senha.
 
 ## Onde ficam os dados
