@@ -1,0 +1,83 @@
+// ─── Monitores (tabela "monitores" do Supabase, sem vínculo de usuário) ─────────
+// O portal envia a lista inteira a cada gravação (ver src/services/monitores.ts).
+import type { Plugin } from 'vite';
+import { requireUser, readJson, sendJson, sendError, HttpError } from './auth';
+import { replaceTable, selectAll } from './supabase';
+import { carregarCatalogo } from './catalogo';
+import { withContractDefaults, type ContractFields } from '../src/contratos';
+
+type History = { date: string, user: string, notes: string, actor: string }[];
+type Status = 'ativo' | 'estoque' | 'defeito' | 'perdido';
+const STATUS: Status[] = ['ativo', 'estoque', 'defeito', 'perdido'];
+
+interface MonitorRow extends Partial<ContractFields> {
+  id: string;
+  serial: string;
+  model: string;
+  status: Status;
+  notes: string;
+  history: History;
+}
+
+// Linha do banco: colunas em português
+interface MonitorDb extends ContractFields {
+  id: string;
+  serie: string;
+  modelo: string;
+  situacao: Status;
+  observacoes: string;
+  historico: History;
+}
+
+function fromDb(r: MonitorDb): MonitorRow {
+  return withContractDefaults({
+    id:           r.id,
+    serial:       r.serie,
+    model:        r.modelo,
+    status:       r.situacao,
+    notes:        r.observacoes,
+    contrato:     r.contrato,
+    valor_mensal: r.valor_mensal == null ? null : Number(r.valor_mensal),
+    fim_contrato: r.fim_contrato,
+    history:      r.historico,
+  }, r.serie);
+}
+
+function toDb(m: MonitorRow): MonitorDb {
+  return {
+    id:           m.id,
+    serie:        m.serial,
+    modelo:       m.model || '-',
+    situacao:     STATUS.includes(m.status) ? m.status : 'ativo',
+    observacoes:  m.notes || '',
+    contrato:     m.contrato || '',
+    valor_mensal: m.valor_mensal ?? null,
+    fim_contrato: m.fim_contrato || '',
+    historico:    m.history || [],
+  };
+}
+
+export function monitoresApiPlugin(): Plugin {
+  return {
+    name: 'monitores-api',
+    configureServer(server) {
+      server.middlewares.use('/api/monitores', (req, res) => {
+        (async () => {
+          if (req.method === 'GET') {
+            await requireUser(req);
+            await carregarCatalogo();
+            return sendJson(res, 200, (await selectAll<MonitorDb>('monitores')).map(fromDb));
+          }
+          if (req.method === 'POST') {
+            await requireUser(req, 'editor');
+            const list: MonitorRow[] = await readJson(req);
+            if (!Array.isArray(list)) throw new HttpError(400, 'Esperado uma lista de monitores.');
+            await replaceTable('monitores', list.map(toDb));
+            return sendJson(res, 200, { ok: true });
+          }
+          throw new HttpError(405, 'Método não permitido.');
+        })().catch(err => sendError(res, err));
+      });
+    }
+  };
+}
