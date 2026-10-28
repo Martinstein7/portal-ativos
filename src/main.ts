@@ -1002,6 +1002,10 @@ document.querySelectorAll('#notebooks-view .stat-card').forEach(card => {
 // ─── RENDER TABLE ──────────────────────────────────────────────────────────────
 function renderTable() {
   const thead = document.querySelector('#inventory-table thead') as HTMLElement;
+  // Máquina em uso mostra só a entrega; em estoque, só a devolução. Nos filtros
+  // "Em Uso" e "No Estoque" a coluna que não se aplica nem aparece.
+  const showDelivery = currentFilter !== 'stock';
+  const showReturn = currentFilter !== 'use';
   if (currentFilter === 'reverse') {
     thead.innerHTML = `
       <tr>
@@ -1021,8 +1025,8 @@ function renderTable() {
         <th class="sortable" data-sort="model">Modelo</th>
         <th class="sortable col-wide" data-sort="user">Usuário</th>
         <th class="sortable col-wide" data-sort="area">Área</th>
-        <th class="sortable col-center" data-sort="delivery_date">Entrega</th>
-        <th class="sortable col-center" data-sort="return_date">Devolução</th>
+        ${showDelivery ? '<th class="sortable col-center" data-sort="delivery_date">Entrega</th>' : ''}
+        ${showReturn ? '<th class="sortable col-center" data-sort="return_date">Devolução</th>' : ''}
         <th class="sortable col-center" data-sort="valor_mensal">Valor/mês</th>
         <th class="sortable col-center" data-sort="fim_contrato">Fim do contrato</th>
         <th class="sortable col-center" data-sort="situacao">Situação</th>
@@ -1097,8 +1101,9 @@ function renderTable() {
       }
     }
 
-    const tdDelivery = document.createElement('td'); tdDelivery.className = 'col-center col-date'; tdDelivery.textContent = item.delivery_date;
-    const tdReturn   = document.createElement('td'); tdReturn.className = 'col-center col-date'; tdReturn.textContent = item.return_date;
+    const isInUse    = statusText === 'Em Uso';
+    const tdDelivery = document.createElement('td'); tdDelivery.className = 'col-center col-date'; tdDelivery.textContent = isInStock ? '-' : item.delivery_date;
+    const tdReturn   = document.createElement('td'); tdReturn.className = 'col-center col-date'; tdReturn.textContent = isInUse ? '-' : item.return_date;
     const tdStatus   = document.createElement('td'); tdStatus.className = 'col-center';
     const badge = document.createElement('span'); badge.className = `status-badge ${statusClass}`; badge.textContent = statusText;
     tdStatus.appendChild(badge);
@@ -1119,7 +1124,7 @@ function renderTable() {
       quickDone.onclick = (e) => { e.stopPropagation(); completeReverse(item.id); };
       tdActions.appendChild(quickDone);
     } else {
-      tr.append(tdCheck, tdSerial, tdModel, tdUser, tdArea, tdDelivery, tdReturn, ...contractCells(item), tdStatus, tdActions);
+      tr.append(tdCheck, tdSerial, tdModel, tdUser, tdArea, ...(showDelivery ? [tdDelivery] : []), ...(showReturn ? [tdReturn] : []), ...contractCells(item), tdStatus, tdActions);
       const actionsWrapper = document.createElement('div');
       actionsWrapper.className = 'actions-wrapper';
       const trigger = document.createElement('button');
