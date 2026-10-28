@@ -8,6 +8,7 @@ import type { Celular } from './services/celulares';
 import { fetchMonitores, saveMonitores } from './services/monitores';
 import type { Monitor } from './services/monitores';
 import { shortModel } from './modelo';
+import { initProtocolo } from './protocolo';
 import { fetchCatalogo } from './services/catalogo';
 import { CONTRATOS, FORA_DO_CONTRATO, CONTRATO_ESTIMADO, findContract, lookupBySerial, formatFim, formatValor, fimStatus, type ContractFields } from './contratos';
 
@@ -475,6 +476,7 @@ async function checkLogin() {
     loadFromStorage();
     loadCelulares();
     loadMonitores();
+    protocoloUi.carregar();
   } catch (err) {
     console.error('Erro ao verificar login:', err);
     loginOverlay.style.display = 'flex';
@@ -762,11 +764,12 @@ window.addEventListener('click', (e) => {
     document.querySelectorAll('.actions-dropdown.show').forEach(d => d.classList.remove('show'));
   }
 });
-// Exporta a aba aberta: notebooks, celulares ou monitores
+// Exporta a aba aberta: notebooks, celulares, monitores ou o protocolo (com os filtros da tela)
 exportBtn.addEventListener('click', () => {
   const view = document.querySelector<HTMLButtonElement>('.tab-btn.active')?.dataset.view;
   if (view === 'celulares-view') { if (celulares.length) exportCelulares(celulares); }
   else if (view === 'monitores-view') { if (monitores.length) exportMonitores(monitores); }
+  else if (view === 'protocolo-view') protocoloUi.exportar();
   else if (inventory.length) exportToExcel(inventory.filter(i => !i.is_deleted));
 });
 setupContractInputs('form', document.getElementById('form-serial') as HTMLInputElement);
@@ -1989,6 +1992,28 @@ function renderDevolvidos() {
 }
 devolvidosSearch.addEventListener('input', renderDevolvidos);
 
+// ─── PROTOCOLO E LEMBRETES (src/protocolo.ts) ──────────────────────────────────
+const protocoloUi = initProtocolo({
+  podeEditar: canEdit,
+  equipamentos: () => [
+    ...inventory.filter(i => !i.is_deleted).map(i => ({
+      tipo: 'notebook' as const, serie: i.serial, descricao: `${shortModel(i.model)} · ${i.user}`,
+      contrato: i.contrato || '', fim_contrato: i.fim_contrato || '', valor_mensal: i.valor_mensal ?? null,
+      devolvido: i.user.toLowerCase().includes('devolvid'),
+    })),
+    ...celulares.map(c => ({
+      tipo: 'celular' as const, serie: c.imei, descricao: `${shortModel(c.model)} · ${c.user || '-'}`,
+      contrato: c.contrato || '', fim_contrato: c.fim_contrato || '', valor_mensal: c.valor_mensal ?? null,
+      devolvido: c.status === 'devolvido',
+    })),
+    ...monitores.map(m => ({
+      tipo: 'monitor' as const, serie: m.serial, descricao: shortModel(m.model),
+      contrato: m.contrato || '', fim_contrato: m.fim_contrato || '', valor_mensal: m.valor_mensal ?? null,
+      devolvido: false,
+    })),
+  ],
+});
+
 // ─── VIEW TABS (Notebooks / Celulares) ─────────────────────────────────────────
 document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach(tab => {
   tab.addEventListener('click', () => {
@@ -2002,10 +2027,14 @@ document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach(tab => {
     const isNotebooksView = targetId === 'notebooks-view';
     uploadTrigger.style.display = isNotebooksView && canEdit() ? '' : 'none';
     const exportLabel: Record<string, string> = {
-      'notebooks-view': 'Exportar Notebooks', 'celulares-view': 'Exportar Celulares', 'monitores-view': 'Exportar Monitores'
+      'notebooks-view': 'Exportar Notebooks', 'celulares-view': 'Exportar Celulares', 'monitores-view': 'Exportar Monitores',
+      'protocolo-view': 'Exportar Protocolo'
     };
     exportBtn.textContent = exportLabel[targetId] || '';
     exportBtn.style.display = exportLabel[targetId] ? '' : 'none';
+    // Recarrega ao abrir: o protocolo e os lembretes mudam com o que for feito nas outras abas
+    if (targetId === 'protocolo-view') protocoloUi.abrirProtocolo();
+    if (targetId === 'lembretes-view') protocoloUi.abrirLembretes();
   });
 });
 

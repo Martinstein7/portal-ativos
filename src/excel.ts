@@ -70,7 +70,7 @@ export async function parseExcel(data: ArrayBuffer): Promise<Notebook[]> {
 
 // ─── EXPORT ────────────────────────────────────────────────────────────────────
 
-type ExportColumn = { header: string, key: string, width: number };
+type ExportColumn = { header: string, key: string, width: number, wrap?: boolean };
 
 // Colunas de contrato, iguais nas três exportações
 const CONTRACT_COLUMNS: ExportColumn[] = [
@@ -102,7 +102,9 @@ async function downloadSheet(sheetName: string, filePrefix: string, columns: Exp
   const sheet = workbook.addWorksheet(sheetName, {
     views: [{ state: 'frozen', ySplit: 1 }]
   });
-  sheet.columns = columns;
+  sheet.columns = columns.map(({ wrap: _wrap, ...column }) => column);
+  const hasColumn = (key: string) => columns.some(c => c.key === key);
+  const wrapped = columns.filter(c => c.wrap).map(c => c.key);
 
   // Style the header row
   const headerRow = sheet.getRow(1);
@@ -115,13 +117,16 @@ async function downloadSheet(sheetName: string, filePrefix: string, columns: Exp
 
   rows.forEach(data => {
     const row = sheet.addRow(data);
-    row.getCell('valor_mensal').numFmt = '"R$" #,##0.00';
+    if (hasColumn('valor_mensal')) row.getCell('valor_mensal').numFmt = '"R$" #,##0.00';
+    wrapped.forEach(key => { row.getCell(key).alignment = { vertical: 'top', wrapText: true }; });
 
     // Color-code the status cell
-    const statusCell = row.getCell('status');
-    statusCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: STATUS_COLORS[String(data.status)] || 'FFFFFFFF' } };
-    statusCell.font = { color: { argb: 'FFFFFFFF' }, bold: true };
-    statusCell.alignment = { horizontal: 'center' };
+    if (hasColumn('status')) {
+      const statusCell = row.getCell('status');
+      statusCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: STATUS_COLORS[String(data.status)] || 'FFFFFFFF' } };
+      statusCell.font = { color: { argb: 'FFFFFFFF' }, bold: true };
+      statusCell.alignment = { horizontal: 'center' };
+    }
 
     // Alternate row background for readability
     if (row.number % 2 === 0) {
@@ -217,6 +222,18 @@ export async function exportMonitores(data: Monitor[]) {
     notes:  m.notes || '',
     ...contractValues(m)
   })));
+}
+
+/** Relatório do protocolo: uma linha por registro, na ordem e com os filtros da tela. */
+export async function exportProtocolo(data: { quando: string, autor: string, tipo: string, equipamento: string, serie: string, descricao: string }[]) {
+  await downloadSheet('Protocolo', 'EMPRESA_Protocolo', [
+    { header: 'Quando',             key: 'quando',        width: 18 },
+    { header: 'Quem',               key: 'autor',         width: 32 },
+    { header: 'Tipo',               key: 'tipo',          width: 12 },
+    { header: 'Equipamento',        key: 'equipamento',   width: 13 },
+    { header: 'Nº de Série',        key: 'serie',         width: 20 },
+    { header: 'O que aconteceu',    key: 'descricao',     width: 90, wrap: true },
+  ], data);
 }
 
 // ─── HELPERS ───────────────────────────────────────────────────────────────────

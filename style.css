@@ -812,3 +812,105 @@ select option {
   max-width: 260px;
 }
 .contract-filter option, .contract-filter optgroup { background: var(--card-bg); color: var(--text-primary); }
+
+/* ─── Lembretes e protocolo ───────────────────────────────────────────────────── */
+.tab-badge {
+  display: inline-block;
+  min-width: 1.35rem;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1.35rem;
+  text-align: center;
+}
+.tab-badge[hidden] { display: none; }
+
+.modal-hint { margin: -1.25rem 0 1.5rem; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
+
+.lembretes-toggle, .protocolo-periodo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.protocolo-periodo input {
+  height: 3.5rem;
+  padding: 0 0.75rem;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.lembretes-secao { margin-top: 2rem; }
+.lembretes-secao h3 {
+  margin-bottom: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.lembretes-secao.atrasados h3 { color: var(--danger); }
+.lembretes-secao.hoje h3 { color: var(--warning); }
+.lembretes-vazio { padding: 3rem 1rem; }
+
+.lembrete-item {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: 18px;
+  border: 1px solid var(--glass-border);
+  border-left: 4px solid var(--accent-primary);
+  background: var(--glass-bg);
+}
+.lembrete-item.atrasado, .lembrete-item.vencido { border-left-color: var(--danger); }
+.lembrete-item.hoje { border-left-color: var(--warning); }
+.lembrete-item.contrato { border-left-color: #2dd4bf; }
+.lembrete-item.contrato.vencido { border-left-color: var(--danger); }
+.lembrete-item.concluido { opacity: 0.6; border-left-color: var(--success); }
+.lembrete-item.concluido .lembrete-titulo { text-decoration: line-through; }
+
+.lembrete-data { display: flex; flex-direction: column; align-items: center; min-width: 5.5rem; text-align: center; }
+.lembrete-data strong { font-size: 1.15rem; font-weight: 800; color: var(--text-primary); }
+.lembrete-data span { font-size: 0.75rem; color: var(--text-secondary); }
+.lembrete-item.atrasado .lembrete-data span, .lembrete-item.vencido .lembrete-data span { color: var(--danger); font-weight: 700; }
+.lembrete-item.hoje .lembrete-data span { color: var(--warning); font-weight: 700; }
+
+.lembrete-corpo { flex: 1; min-width: 0; }
+.lembrete-titulo { font-weight: 700; color: var(--text-primary); }
+.lembrete-meta { margin-top: 0.2rem; font-size: 0.8rem; color: var(--text-secondary); }
+.lembrete-obs { margin-top: 0.35rem; font-size: 0.85rem; color: var(--text-secondary); white-space: pre-wrap; }
+
+.lembrete-acoes { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
+.lembrete-btn { padding: 0.45rem 0.9rem; font-size: 0.8rem; border-radius: 10px; }
+
+.protocolo-autor { white-space: nowrap; font-weight: 600; }
+.protocolo-equip { white-space: nowrap; }
+.protocolo-equip-tipo { display: block; font-size: 0.75rem; color: var(--text-secondary); }
+.protocolo-serie {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent-secondary);
+  font-family: monospace;
+  font-weight: 600;
+  cursor: pointer;
+}
+.protocolo-serie:hover { text-decoration: underline; }
+.protocolo-descricao { min-width: 320px; line-height: 1.45; }
+
+@media (max-width: 720px) {
+  .lembrete-item { flex-wrap: wrap; }
+  .lembrete-acoes { width: 100%; justify-content: flex-start; }
+}

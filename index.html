@@ -107,6 +107,8 @@
         <button class="tab-btn" id="tab-celulares" data-view="celulares-view">📱 Celulares</button>
         <button class="tab-btn" id="tab-monitores" data-view="monitores-view">🖥️ Monitores</button>
         <button class="tab-btn" id="tab-devolvidos" data-view="devolvidos-view">↩️ Devolvidos</button>
+        <button class="tab-btn" id="tab-lembretes" data-view="lembretes-view">🔔 Lembretes <span class="tab-badge" id="lembretes-badge" hidden></span></button>
+        <button class="tab-btn" id="tab-protocolo" data-view="protocolo-view">📋 Protocolo</button>
       </div>
 
       <div id="notebooks-view" class="view-panel">
@@ -316,6 +318,48 @@
           <div class="empty-state" id="devolvidos-empty" style="display: none;">Nenhum equipamento devolvido.</div>
         </div>
       </div>
+
+      <!-- ─── Lembretes (agendamentos + fins de contrato) ─────────────────────── -->
+      <div id="lembretes-view" class="view-panel" style="display: none;">
+        <div class="filter-section" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+          <button class="btn btn-primary" id="novo-lembrete-btn" style="white-space: nowrap; height: 3.5rem; padding: 0 1.5rem; border-radius: 16px;">Novo lembrete</button>
+          <label class="lembretes-toggle"><input type="checkbox" id="lembretes-concluidos" /> Mostrar concluídos</label>
+        </div>
+        <div id="lembretes-lista"></div>
+      </div>
+
+      <!-- ─── Protocolo (tudo o que aconteceu, automático e manual) ───────────── -->
+      <div id="protocolo-view" class="view-panel" style="display: none;">
+        <div class="filter-section" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+          <button class="btn btn-primary" id="novo-registro-btn" style="white-space: nowrap; height: 3.5rem; padding: 0 1.5rem; border-radius: 16px;">Novo registro</button>
+          <input type="text" class="search-bar" id="protocolo-busca" placeholder="Pesquisar por série, pessoa ou descrição..." style="margin-bottom: 0; flex: 1; min-width: 240px; height: 3.5rem;" />
+          <select class="contract-filter" id="protocolo-tipo" title="Filtrar pelo tipo de registro">
+            <option value="">Todos os registros</option>
+            <option value="equipamentos">Alterações automáticas</option>
+            <option value="manual">Registros manuais</option>
+            <option value="lembrete">Lembretes</option>
+            <option value="historico">Histórico importado</option>
+          </select>
+          <label class="protocolo-periodo">De <input type="date" id="protocolo-de" /></label>
+          <label class="protocolo-periodo">até <input type="date" id="protocolo-ate" /></label>
+        </div>
+        <p class="contract-summary" id="protocolo-resumo"></p>
+        <div class="table-container">
+          <table id="protocolo-table">
+            <thead>
+              <tr>
+                <th>Quando</th>
+                <th>Quem</th>
+                <th>Equipamento</th>
+                <th>O que aconteceu</th>
+                <th class="col-center">Tipo</th>
+              </tr>
+            </thead>
+            <tbody id="protocolo-body"></tbody>
+          </table>
+          <div class="empty-state" id="protocolo-empty" style="display: none;"></div>
+        </div>
+      </div>
     </div>
 
 
@@ -505,6 +549,80 @@
         </div>
       </div>
     </div>
+
+    <!-- Modal: Novo registro manual no protocolo -->
+    <div id="registro-modal" class="modal-overlay" style="display: none;">
+      <div class="modal-content">
+        <h2>Novo registro</h2>
+        <p class="modal-hint">Para anotar algo que não muda nenhum campo do equipamento, como um envio para conserto ou uma conversa com a locadora. Mudanças de usuário, situação e datas já entram sozinhas no protocolo.</p>
+        <form id="registro-form">
+          <div style="display: flex; gap: 1rem;">
+            <div class="form-group" style="flex: 1;">
+              <label>Equipamento</label>
+              <select id="registro-equipamento" name="equipamento">
+                <option value="">Nenhum (registro geral)</option>
+                <option value="notebook">Notebook</option>
+                <option value="celular">Celular</option>
+                <option value="monitor">Monitor</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex: 1.3;">
+              <label>Nº de série</label>
+              <input type="text" id="registro-serie" name="serie" list="protocolo-series" placeholder="Opcional" autocomplete="off" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>O que aconteceu</label>
+            <textarea id="registro-descricao" name="descricao" rows="4" required maxlength="2000" placeholder="Ex: Notebook enviado para a Locadora para troca de bateria"></textarea>
+          </div>
+          <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">Salvar</button>
+            <button type="button" class="btn" id="registro-cancelar" style="flex: 1;">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Lembrete (novo ou edição) -->
+    <div id="lembrete-modal" class="modal-overlay" style="display: none;">
+      <div class="modal-content">
+        <h2 id="lembrete-modal-title">Novo lembrete</h2>
+        <form id="lembrete-form">
+          <div class="form-group">
+            <label>O que precisa ser feito</label>
+            <input type="text" id="lembrete-titulo" name="titulo" required maxlength="200" placeholder="Ex: Retirar notebook com Fulano" />
+          </div>
+          <div class="form-group">
+            <label>Data</label>
+            <input type="date" id="lembrete-data" name="data" required />
+          </div>
+          <div style="display: flex; gap: 1rem;">
+            <div class="form-group" style="flex: 1;">
+              <label>Equipamento</label>
+              <select id="lembrete-equipamento" name="equipamento">
+                <option value="">Nenhum</option>
+                <option value="notebook">Notebook</option>
+                <option value="celular">Celular</option>
+                <option value="monitor">Monitor</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex: 1.3;">
+              <label>Nº de série</label>
+              <input type="text" id="lembrete-serie" name="serie" list="protocolo-series" placeholder="Opcional" autocomplete="off" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Observações</label>
+            <textarea id="lembrete-observacoes" name="observacoes" rows="3" maxlength="2000" placeholder="Ex: Combinar horário com o gestor da área"></textarea>
+          </div>
+          <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">Salvar</button>
+            <button type="button" class="btn" id="lembrete-cancelar" style="flex: 1;">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <datalist id="protocolo-series"></datalist>
 
     <script type="module" src="/src/main.ts"></script>
     <div id="settings-modal" class="modal-overlay" style="display: none;">
