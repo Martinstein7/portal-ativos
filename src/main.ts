@@ -1,4 +1,4 @@
-import { parseExcel, exportToExcel } from './excel';
+import { parseExcel, exportToExcel, exportCelulares, exportMonitores } from './excel';
 import type { Notebook } from './excel';
 import { db } from './services/database';
 import { auth } from './services/auth';
@@ -762,7 +762,13 @@ window.addEventListener('click', (e) => {
     document.querySelectorAll('.actions-dropdown.show').forEach(d => d.classList.remove('show'));
   }
 });
-exportBtn.addEventListener('click', () => { if (inventory.length) exportToExcel(inventory.filter(i => !i.is_deleted)); });
+// Exporta a aba aberta: notebooks, celulares ou monitores
+exportBtn.addEventListener('click', () => {
+  const view = document.querySelector<HTMLButtonElement>('.tab-btn.active')?.dataset.view;
+  if (view === 'celulares-view') { if (celulares.length) exportCelulares(celulares); }
+  else if (view === 'monitores-view') { if (monitores.length) exportMonitores(monitores); }
+  else if (inventory.length) exportToExcel(inventory.filter(i => !i.is_deleted));
+});
 setupContractInputs('form', document.getElementById('form-serial') as HTMLInputElement);
 addBtn.addEventListener('click', () => {
   editingId = null; modalTitle.textContent = 'Adicionar Ativo'; addForm.reset();
@@ -1992,10 +1998,14 @@ document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach(tab => {
     document.querySelectorAll<HTMLElement>('.view-panel').forEach(panel => {
       panel.style.display = panel.id === targetId ? 'block' : 'none';
     });
-    // Ações de Excel só fazem sentido no acervo de notebooks por enquanto
+    // Importar Excel só existe para notebooks; exportar vale para notebooks, celulares e monitores
     const isNotebooksView = targetId === 'notebooks-view';
     uploadTrigger.style.display = isNotebooksView && canEdit() ? '' : 'none';
-    exportBtn.style.display = isNotebooksView ? '' : 'none';
+    const exportLabel: Record<string, string> = {
+      'notebooks-view': 'Exportar Notebooks', 'celulares-view': 'Exportar Celulares', 'monitores-view': 'Exportar Monitores'
+    };
+    exportBtn.textContent = exportLabel[targetId] || '';
+    exportBtn.style.display = exportLabel[targetId] ? '' : 'none';
   });
 });
 
