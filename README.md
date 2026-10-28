@@ -6,20 +6,22 @@ Roda numa máquina da empresa e fica acessível pela rede interna.
 
 ## Funcionalidades
 
-- **Inventário por tipo de equipamento.** Abas de Notebooks, Celulares e Monitores, mais uma aba de **Devolvidos** que reúne o que já voltou para a locadora.
+- **Barra lateral** com a navegação: Notebooks, Celulares, Monitores e Devolvidos (inventário), Lembretes e Relatório (acompanhamento), e o menu Opções no rodapé. Em telas estreitas, ela vira uma faixa no topo.
+- **Inventário por tipo de equipamento.** Notebooks, Celulares e Monitores, mais **Devolvidos**, que reúne o que já voltou para a locadora.
 - **Situações.** Em uso, estoque, treinamento, defeito, perdido e reversa. Cada mudança fica no **histórico** do equipamento, com data e autor.
 - **Contratos.** Cada equipamento tem contrato, valor mensal e fim do contrato.
   - Etiquetas destacam o que **vence em breve** (até 3 meses) ou já está em **prazo indeterminado**.
   - Valores que não vêm de uma proposta localizada aparecem como **estimados**.
   - O card **No Contrato** soma as máquinas e o valor mensal.
 - **Preenchimento automático.** Ao digitar a série de um equipamento que está no catálogo de contratos, os campos de contrato se preenchem sozinhos.
-- **Protocolo.** A aba 📋 Protocolo registra tudo o que acontece com os equipamentos, sem ninguém precisar lembrar:
+- **Relatório.** Registra tudo o que acontece com os equipamentos, sem ninguém precisar lembrar. No banco, os registros ficam na tabela `protocolo`.
   - Cada cadastro, exclusão e campo alterado vira um registro com quem fez, quando e o antes e depois. Exemplo: "Status alterado para ESTOQUE (antes estava com Fulano (Vendas))".
   - O registro é feito pelo próprio banco, por gatilhos, então pega até edições feitas direto no painel do Supabase. Essas aparecem com o autor "painel do Supabase".
+  - A tela mostra uma frase curta por registro. O texto completo, como a situação na época ou a justificativa de uma data, aparece em **detalhes**. As regras de resumo ficam em `resumirRegistro`, em `src/protocolo.ts`.
   - **Novo registro** anota o que não muda nenhum campo, como um envio para conserto ou uma conversa com a locadora.
-  - Há filtros por tipo, período e pesquisa, e a exportação para Excel leva o que estiver filtrado.
-  - O histórico anterior ao protocolo foi importado com o tipo "Histórico".
-- **Lembretes.** A aba 🔔 Lembretes mostra o que foi agendado (retiradas, entregas e outras tarefas) e os contratos que vencem em até 3 meses ou já venceram. O número na aba conta os lembretes atrasados ou para hoje. Agendar, remarcar, concluir e excluir também entram no protocolo.
+  - Há filtros por tipo, período e pesquisa. **Exportar Relatório** leva para o Excel o que estiver filtrado, com o resumo e os detalhes em colunas separadas.
+  - O histórico anterior ao relatório foi importado com o tipo "Histórico".
+- **Lembretes.** Mostra o que foi agendado (retiradas, entregas e outras tarefas) e os contratos que vencem em até 3 meses ou já venceram. O número ao lado de Lembretes conta os atrasados ou para hoje. Agendar, remarcar, concluir e excluir também entram no relatório.
 - **Login local** com três níveis de acesso:
 
   | Nível | O que pode fazer |
@@ -117,14 +119,14 @@ src/main.ts                      lógica da interface
 src/contratos.ts                 regras de contrato (vencimento, formatação, catálogo)
 src/modelo.ts                    nomes curtos de modelo para as tabelas
 src/excel.ts                     importação e exportação de Excel
-src/protocolo.ts                 abas de protocolo e lembretes
+src/protocolo.ts                 telas de relatório e lembretes, e o resumo de cada registro
 src/services/                    chamadas à API do servidor
 server/supabase.ts               conexão com o banco e ajudantes de leitura e gravação
 server/auth.ts                   login, sessões, convites e permissões
 server/notebooks.ts              API de notebooks
 server/celulares.ts              API de celulares
 server/monitores.ts              API de monitores
-server/protocolo.ts              API do protocolo (lista e registros manuais)
+server/protocolo.ts              API do relatório (lista e registros manuais)
 server/lembretes.ts              API dos lembretes
 server/catalogo.ts               carga e entrega do catálogo de contratos
 supabase/schema.sql              tabelas e gatilhos do banco
