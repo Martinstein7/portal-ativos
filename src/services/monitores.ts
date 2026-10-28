@@ -1,9 +1,8 @@
 import { apiFetch } from './api';
 import type { ContractFields } from '../contratos';
 
-// A planilha "Monitores.xlsx" mora na raiz do projeto e é lida/gravada
-// pelo próprio servidor de desenvolvimento do Vite (ver vite.config.ts).
-// O front-end só conversa com ela por essa API — sem seletor de arquivo.
+// Os monitores ficam na tabela "monitores" do Supabase, lida e gravada pelo servidor
+// do portal (ver server/monitores.ts). O front-end só conversa com essa API.
 export interface Monitor extends Partial<ContractFields> {
   id: string;
   serial: string;
@@ -14,9 +13,9 @@ export interface Monitor extends Partial<ContractFields> {
 }
 
 export async function fetchMonitores(): Promise<Monitor[]> {
-  return apiFetch<Monitor[]>('/api/monitores', undefined, 'Não foi possível ler a planilha de monitores.');
+  return apiFetch<Monitor[]>('/api/monitores', undefined, 'Não foi possível carregar os monitores.');
 }
 
 export async function saveMonitores(list: Monitor[]): Promise<void> {
-  await apiFetch('/api/monitores', list, 'Não foi possível salvar na planilha de monitores.');
+  await apiFetch('/api/monitores', list, 'Não foi possível salvar os monitores.');
 }

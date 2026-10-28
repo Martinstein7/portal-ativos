@@ -23,11 +23,11 @@ let editingId: string | null = null;
 let currentUserEmail: string = '';
 let currentUserRole: 'viewer' | 'editor' | 'admin' = 'viewer';
 
-// ─── STATE — Celulares (planilha local) ─────────────────────────────────────────
+// ─── STATE — Celulares ──────────────────────────────────────────────────────────
 let celulares: Celular[] = [];
 let editingCelularId: string | null = null;
 
-// ─── STATE — Monitores (planilha local) ─────────────────────────────────────────
+// ─── STATE — Monitores ──────────────────────────────────────────────────────────
 let monitores: Monitor[] = [];
 let editingMonitorId: string | null = null;
 
@@ -188,7 +188,7 @@ function syncContractInputsEnabled(prefix: string) {
 function fillContractInputs(prefix: string, item: Partial<ContractFields> | null) {
   const { select, valor, fim } = contractInputs(prefix);
   const id = item?.contrato || '';
-  // Contrato digitado na planilha que não está no catálogo: mostra mesmo assim
+  // Contrato gravado que não está no catálogo: mostra mesmo assim
   if (id && !findContract(id)) select.add(new Option(id, id));
   select.value = id;
   valor.value = item?.valor_mensal != null ? String(item.valor_mensal) : '';
@@ -646,7 +646,7 @@ btnConfirmReset.addEventListener('click', async () => {
   const { error: authError } = await auth.signIn(currentUserEmail, pass);
   setLoading(btnConfirmReset, false, 'Confirmar Reset');
   if (authError) { alert('Senha INCORRETA! Reset cancelado.'); return; }
-  if (confirm('ÚLTIMO AVISO: Isso apagará todos os notebooks da planilha. Tem certeza ABSOLUTA?')) {
+  if (confirm('ÚLTIMO AVISO: Isso apagará todos os notebooks do banco. Tem certeza ABSOLUTA?')) {
     try {
       await db.resetAll();
       window.location.reload();
@@ -1301,7 +1301,7 @@ function showHistory(id: string) {
   historyModal.style.display = 'flex';
 }
 
-// ─── CELULARES (planilha local: Celulares.xlsx, na raiz do projeto) ──────
+// ─── CELULARES (tabela "celulares" no Supabase, via /api/celulares) ────────────
 let currentCelularFilter: 'all' | 'contrato' | Celular['status'] = 'all';
 const celularSort: SortState = { column: 'imei', direction: 'asc' };
 const CELULAR_STATUS_ORDER: Celular['status'][] = ['ativo', 'defeito', 'perdido', 'devolvido'];
@@ -1330,7 +1330,7 @@ async function loadCelulares() {
     celulares = await fetchCelulares();
     renderCelularesTable();
   } catch (err: any) {
-    console.error('Erro ao carregar planilha de celulares:', err);
+    console.error('Erro ao carregar celulares:', err);
   }
 }
 
@@ -1399,11 +1399,11 @@ celularForm.addEventListener('submit', async (e) => {
   }
   try {
     await saveCelulares(celulares);
-    await loadCelulares(); // recarrega da planilha para pegar os IDs definitivos (linha da planilha)
+    await loadCelulares(); // recarrega para mostrar o que ficou gravado no banco
     celularModal.style.display = 'none';
     celularForm.reset();
   } catch (err: any) {
-    alert('Erro ao salvar na planilha: ' + err.message);
+    alert('Erro ao salvar: ' + err.message);
   } finally {
     setLoading(submitBtn, false, 'Salvar');
   }
@@ -1432,7 +1432,7 @@ async function markCelularBroken(id: string) {
     await saveCelulares(celulares);
     await loadCelulares();
   } catch (err: any) {
-    alert('Erro ao salvar na planilha: ' + err.message);
+    alert('Erro ao salvar: ' + err.message);
   }
 }
 
@@ -1446,7 +1446,7 @@ async function markCelularReturned(id: string) {
     await saveCelulares(celulares);
     await loadCelulares();
   } catch (err: any) {
-    alert('Erro ao salvar na planilha: ' + err.message);
+    alert('Erro ao salvar: ' + err.message);
   }
 }
 
@@ -1460,18 +1460,18 @@ async function markCelularLost(id: string) {
     await saveCelulares(celulares);
     await loadCelulares();
   } catch (err: any) {
-    alert('Erro ao salvar na planilha: ' + err.message);
+    alert('Erro ao salvar: ' + err.message);
   }
 }
 
 async function deleteCelular(id: string) {
-  if (!confirm('Excluir este celular da planilha?')) return;
+  if (!confirm('Excluir este celular?')) return;
   celulares = celulares.filter(c => c.id !== id);
   try {
     await saveCelulares(celulares);
     await loadCelulares();
   } catch (err: any) {
-    alert('Erro ao salvar na planilha: ' + err.message);
+    alert('Erro ao salvar: ' + err.message);
   }
 }
 
@@ -1624,7 +1624,7 @@ function renderCelularesTable() {
 celularSearchInput.addEventListener('input', renderCelularesTable);
 celularFimFilter.addEventListener('change', renderCelularesTable);
 
-// ─── MONITORES (planilha local: Monitores.xlsx, na raiz do projeto) ──────
+// ─── MONITORES (tabela "monitores" no Supabase, via /api/monitores) ────────────
 let currentMonitorFilter: 'all' | Monitor['status'] = 'all';
 const monitorSort: SortState = { column: 'serial', direction: 'asc' };
 const MONITOR_STATUS_ORDER: Monitor['status'][] = ['ativo', 'estoque', 'defeito', 'perdido'];
@@ -1652,7 +1652,7 @@ async function loadMonitores() {
     monitores = await fetchMonitores();
     renderMonitoresTable();
   } catch (err: any) {
-    console.error('Erro ao carregar planilha de monitores:', err);
+    console.error('Erro ao carregar monitores:', err);
   }
 }
 
@@ -1709,11 +1709,11 @@ monitorForm.addEventListener('submit', async (e) => {
   }
   try {
     await saveMonitores(monitores);
-    await loadMonitores(); // recarrega da planilha para pegar os IDs definitivos (linha da planilha)
+    await loadMonitores(); // recarrega para mostrar o que ficou gravado no banco
     monitorModal.style.display = 'none';
     monitorForm.reset();
   } catch (err: any) {
-    alert('Erro ao salvar na planilha: ' + err.message);
+    alert('Erro ao salvar: ' + err.message);
   } finally {
     setLoading(submitBtn, false, 'Salvar');
   }
@@ -1740,7 +1740,7 @@ async function markMonitorDefeito(id: string) {
     await saveMonitores(monitores);
     await loadMonitores();
   } catch (err: any) {
-    alert('Erro ao salvar na planilha: ' + err.message);
+    alert('Erro ao salvar: ' + err.message);
   }
 }
 
@@ -1752,7 +1752,7 @@ async function markMonitorEstoque(id: string) {
     await saveMonitores(monitores);
     await loadMonitores();
   } catch (err: any) {
-    alert('Erro ao salvar na planilha: ' + err.message);
+    alert('Erro ao salvar: ' + err.message);
   }
 }
 
@@ -1765,18 +1765,18 @@ async function markMonitorLost(id: string) {
     await saveMonitores(monitores);
     await loadMonitores();
   } catch (err: any) {
-    alert('Erro ao salvar na planilha: ' + err.message);
+    alert('Erro ao salvar: ' + err.message);
   }
 }
 
 async function deleteMonitor(id: string) {
-  if (!confirm('Excluir este monitor da planilha?')) return;
+  if (!confirm('Excluir este monitor?')) return;
   monitores = monitores.filter(m => m.id !== id);
   try {
     await saveMonitores(monitores);
     await loadMonitores();
   } catch (err: any) {
-    alert('Erro ao salvar na planilha: ' + err.message);
+    alert('Erro ao salvar: ' + err.message);
   }
 }
 
