@@ -28,6 +28,7 @@ create table if not exists notebooks (
   observacoes     text not null default '',
   contrato        text not null default '',  -- número da proposta; vazio = fora do contrato
   valor_mensal    numeric(10, 2),            -- R$/mês na assinatura
+  inicio_contrato date,                      -- assinatura do contrato ou instalação da máquina, o que vier depois
   fim_contrato    text not null default '' check (fim_contrato ~ '^(\d{4}-\d{2}|fora)?$'), -- 'AAAA-MM' ou 'fora'
   historico       jsonb not null default '[]', -- [{ date, user, notes, actor }]
   criado_em       timestamptz not null default now(),
@@ -44,6 +45,7 @@ create table if not exists celulares (
   observacoes     text not null default '',
   contrato        text not null default '',
   valor_mensal    numeric(10, 2),
+  inicio_contrato date,
   fim_contrato    text not null default '' check (fim_contrato ~ '^(\d{4}-\d{2}|fora)?$'),
   historico       jsonb not null default '[]',
   criado_em       timestamptz not null default now(),
@@ -59,6 +61,7 @@ create table if not exists monitores (
   observacoes     text not null default '',
   contrato        text not null default '',
   valor_mensal    numeric(10, 2),
+  inicio_contrato date,
   fim_contrato    text not null default '' check (fim_contrato ~ '^(\d{4}-\d{2}|fora)?$'),
   historico       jsonb not null default '[]',
   criado_em       timestamptz not null default now(),
@@ -83,6 +86,11 @@ create table if not exists configuracoes (
   valor          jsonb not null,
   atualizado_em  timestamptz not null default now()
 );
+
+-- Colunas acrescentadas depois da criação: em bancos que já existiam, entram aqui
+alter table notebooks add column if not exists inicio_contrato date;
+alter table celulares add column if not exists inicio_contrato date;
+alter table monitores add column if not exists inicio_contrato date;
 
 create or replace trigger notebooks_atualizado_em before update on notebooks
   for each row execute function definir_atualizado_em();
@@ -201,7 +209,7 @@ begin
       else 'Usuário alterado para ' || para || ' (antes com ' || de || ')' end;
   elsif campo = 'situacao' then
     return 'Status alterado para ' || initcap(para) || ' (antes ' || initcap(de) || ')';
-  elsif campo in ('data_entrega', 'data_devolucao') then
+  elsif campo in ('data_entrega', 'data_devolucao', 'inicio_contrato') then
     return rotulo || ': ' || portal.data_br(de) || ' → ' || portal.data_br(para);
   elsif campo = 'observacoes' then
     return 'Observações alteradas';
@@ -249,7 +257,7 @@ begin
       ('serie', 'Nº de série'), ('imei', 'IMEI'), ('modelo', 'Modelo'), ('usuario', 'Usuário'),
       ('situacao', 'Situação'), ('data_entrega', 'Data de entrega'), ('data_devolucao', 'Data de devolução'),
       ('observacoes', 'Observações'), ('contrato', 'Contrato'), ('valor_mensal', 'Valor mensal'),
-      ('fim_contrato', 'Fim do contrato')
+      ('inicio_contrato', 'Início do contrato'), ('fim_contrato', 'Fim do contrato')
     ) as c(campo, rotulo)
   loop
     continue when not (depois ? campo);
