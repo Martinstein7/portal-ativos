@@ -224,15 +224,16 @@ export async function exportMonitores(data: Monitor[]) {
   })));
 }
 
-/** Relatório do protocolo: uma linha por registro, na ordem e com os filtros da tela. */
-export async function exportProtocolo(data: { quando: string, autor: string, tipo: string, equipamento: string, serie: string, descricao: string }[]) {
-  await downloadSheet('Protocolo', 'EMPRESA_Protocolo', [
+/** Relatório (tabela "protocolo"): uma linha por registro, na ordem e com os filtros da tela. */
+export async function exportProtocolo(data: { quando: string, autor: string, tipo: string, equipamento: string, serie: string, resumo: string, detalhes: string }[]) {
+  await downloadSheet('Relatório', 'EMPRESA_Relatorio', [
     { header: 'Quando',             key: 'quando',        width: 18 },
-    { header: 'Quem',               key: 'autor',         width: 32 },
-    { header: 'Tipo',               key: 'tipo',          width: 12 },
     { header: 'Equipamento',        key: 'equipamento',   width: 13 },
     { header: 'Nº de Série',        key: 'serie',         width: 20 },
-    { header: 'O que aconteceu',    key: 'descricao',     width: 90, wrap: true },
+    { header: 'O que aconteceu',    key: 'resumo',        width: 70, wrap: true },
+    { header: 'Quem',               key: 'autor',         width: 30 },
+    { header: 'Tipo',               key: 'tipo',          width: 12 },
+    { header: 'Detalhes',           key: 'detalhes',      width: 70, wrap: true },
   ], data);
 }
 

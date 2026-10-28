@@ -469,7 +469,7 @@ async function checkLogin() {
     currentUserRole = session.role;
 
     loginOverlay.style.display = 'none';
-    mainApp.style.display = 'block';
+    mainApp.style.display = 'flex'; // barra lateral ao lado do conteúdo
 
     applyRolePermissions();
     loadContractCatalog();
@@ -764,7 +764,7 @@ window.addEventListener('click', (e) => {
     document.querySelectorAll('.actions-dropdown.show').forEach(d => d.classList.remove('show'));
   }
 });
-// Exporta a aba aberta: notebooks, celulares, monitores ou o protocolo (com os filtros da tela)
+// Exporta a aba aberta: notebooks, celulares, monitores ou o relatório (com os filtros da tela)
 exportBtn.addEventListener('click', () => {
   const view = document.querySelector<HTMLButtonElement>('.tab-btn.active')?.dataset.view;
   if (view === 'celulares-view') { if (celulares.length) exportCelulares(celulares); }
@@ -1992,7 +1992,7 @@ function renderDevolvidos() {
 }
 devolvidosSearch.addEventListener('input', renderDevolvidos);
 
-// ─── PROTOCOLO E LEMBRETES (src/protocolo.ts) ──────────────────────────────────
+// ─── RELATÓRIO E LEMBRETES (src/protocolo.ts) ──────────────────────────────────
 const protocoloUi = initProtocolo({
   podeEditar: canEdit,
   equipamentos: () => [
@@ -2028,7 +2028,7 @@ document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach(tab => {
     uploadTrigger.style.display = isNotebooksView && canEdit() ? '' : 'none';
     const exportLabel: Record<string, string> = {
       'notebooks-view': 'Exportar Notebooks', 'celulares-view': 'Exportar Celulares', 'monitores-view': 'Exportar Monitores',
-      'protocolo-view': 'Exportar Protocolo'
+      'protocolo-view': 'Exportar Relatório'
     };
     exportBtn.textContent = exportLabel[targetId] || '';
     exportBtn.style.display = exportLabel[targetId] ? '' : 'none';

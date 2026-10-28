@@ -76,17 +76,28 @@
     </div>
 
     <div class="app-container" id="main-app" style="display: none;">
-      <header>
-        <div>
-          <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
-            <h1 id="company-display-name" style="margin-bottom: 0;">EMPRESA</h1>
-          </div>
-          <p style="font-size: 0.8rem; font-weight: 600;"><span id="user-display"></span> • <span id="role-label"></span></p>
+      <!-- ─── Barra lateral: marca, usuário, navegação e opções ─────────────────── -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <h1 id="company-display-name">EMPRESA</h1>
+          <p class="sidebar-user"><span id="user-display"></span><span id="role-label"></span></p>
         </div>
-        <div class="header-actions" style="display: flex; gap: 0.75rem; align-items: center;">
+
+        <nav class="view-tabs sidebar-nav">
+          <span class="sidebar-section">Inventário</span>
+          <button class="tab-btn active" id="tab-notebooks" data-view="notebooks-view">Notebooks</button>
+          <button class="tab-btn" id="tab-celulares" data-view="celulares-view">Celulares</button>
+          <button class="tab-btn" id="tab-monitores" data-view="monitores-view">Monitores</button>
+          <button class="tab-btn" id="tab-devolvidos" data-view="devolvidos-view">Devolvidos</button>
+          <span class="sidebar-section">Acompanhamento</span>
+          <button class="tab-btn" id="tab-lembretes" data-view="lembretes-view">Lembretes <span class="tab-badge" id="lembretes-badge" hidden></span></button>
+          <button class="tab-btn" id="tab-protocolo" data-view="protocolo-view">Relatório</button>
+        </nav>
+
+        <div class="sidebar-footer header-actions">
           <div class="header-dropdown-wrapper">
             <button class="btn" id="header-menu-trigger">
-              <span>Opções ▼</span>
+              <span>Opções</span>
             </button>
             <div class="header-dropdown-menu" id="header-menu">
               <button class="dropdown-item" id="upload-trigger">Carregar Excel</button>
@@ -100,16 +111,9 @@
           </div>
           <input type="file" id="excel-upload" accept=".xlsx, .xls" style="display: none;" />
         </div>
-      </header>
+      </aside>
 
-      <div class="view-tabs">
-        <button class="tab-btn active" id="tab-notebooks" data-view="notebooks-view">💻 Notebooks</button>
-        <button class="tab-btn" id="tab-celulares" data-view="celulares-view">📱 Celulares</button>
-        <button class="tab-btn" id="tab-monitores" data-view="monitores-view">🖥️ Monitores</button>
-        <button class="tab-btn" id="tab-devolvidos" data-view="devolvidos-view">↩️ Devolvidos</button>
-        <button class="tab-btn" id="tab-lembretes" data-view="lembretes-view">🔔 Lembretes <span class="tab-badge" id="lembretes-badge" hidden></span></button>
-        <button class="tab-btn" id="tab-protocolo" data-view="protocolo-view">📋 Protocolo</button>
-      </div>
+      <main class="app-main">
 
       <div id="notebooks-view" class="view-panel">
         <div class="stats-grid" style="grid-template-columns: repeat(8, 1fr);">
@@ -328,11 +332,11 @@
         <div id="lembretes-lista"></div>
       </div>
 
-      <!-- ─── Protocolo (tudo o que aconteceu, automático e manual) ───────────── -->
+      <!-- ─── Relatório (tabela "protocolo": tudo o que aconteceu, automático e manual) ─ -->
       <div id="protocolo-view" class="view-panel" style="display: none;">
         <div class="filter-section" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
           <button class="btn btn-primary" id="novo-registro-btn" style="white-space: nowrap; height: 3.5rem; padding: 0 1.5rem; border-radius: 16px;">Novo registro</button>
-          <input type="text" class="search-bar" id="protocolo-busca" placeholder="Pesquisar por série, pessoa ou descrição..." style="margin-bottom: 0; flex: 1; min-width: 240px; height: 3.5rem;" />
+          <input type="text" class="search-bar" id="protocolo-busca" placeholder="Pesquisar por série, pessoa ou descrição..." style="margin-bottom: 0; flex: 1; min-width: 160px; height: 3.5rem;" />
           <select class="contract-filter" id="protocolo-tipo" title="Filtrar pelo tipo de registro">
             <option value="">Todos os registros</option>
             <option value="equipamentos">Alterações automáticas</option>
@@ -349,9 +353,9 @@
             <thead>
               <tr>
                 <th>Quando</th>
-                <th>Quem</th>
                 <th>Equipamento</th>
                 <th>O que aconteceu</th>
+                <th>Quem</th>
                 <th class="col-center">Tipo</th>
               </tr>
             </thead>
@@ -360,6 +364,7 @@
           <div class="empty-state" id="protocolo-empty" style="display: none;"></div>
         </div>
       </div>
+      </main>
     </div>
 
 
@@ -554,7 +559,7 @@
     <div id="registro-modal" class="modal-overlay" style="display: none;">
       <div class="modal-content">
         <h2>Novo registro</h2>
-        <p class="modal-hint">Para anotar algo que não muda nenhum campo do equipamento, como um envio para conserto ou uma conversa com a locadora. Mudanças de usuário, situação e datas já entram sozinhas no protocolo.</p>
+        <p class="modal-hint">Para anotar algo que não muda nenhum campo do equipamento, como um envio para conserto ou uma conversa com a locadora. Mudanças de usuário, situação e datas já entram sozinhas no relatório.</p>
         <form id="registro-form">
           <div style="display: flex; gap: 1rem;">
             <div class="form-group" style="flex: 1;">

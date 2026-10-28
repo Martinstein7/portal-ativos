@@ -1,7 +1,8 @@
-// ─── Protocolo e lembretes (abas 🔔 Lembretes e 📋 Protocolo) ───────────────────
-// O protocolo é montado pelo banco (gatilhos em supabase/schema.sql): aqui ele só é
-// mostrado, filtrado e exportado, e os registros manuais são criados. Os lembretes
-// juntam o que foi agendado com os contratos que vencem em breve.
+// ─── Relatório e lembretes (abas Relatório e Lembretes) ─────────────────────────
+// O relatório mostra a tabela "protocolo", montada pelo banco (gatilhos em
+// supabase/schema.sql): aqui ela só é resumida, filtrada e exportada, e os registros
+// manuais são criados. Os lembretes juntam o que foi agendado com os contratos que
+// vencem em breve.
 import { protocoloApi, lembretesApi, type RegistroProtocolo, type Lembrete, type Equipamento } from './services/protocolo';
 import { fimStatus, formatFim, formatValor, findContract, CONTRATO_ESTIMADO } from './contratos';
 import { exportProtocolo } from './excel';
@@ -56,7 +57,62 @@ function tipoDoRegistro(r: RegistroProtocolo): [string, string] {
   }
 }
 
-const quem = (email: string | null) => (email || '-').split('@')[0];
+const quem = (autor: string | null) => (autor || '-').startsWith('planilha ') ? 'planilha antiga' : (autor || '-').split('@')[0];
+
+// ─── Resumo de cada registro ────────────────────────────────────────────────────
+// A descrição guardada no banco é completa; a tela mostra uma frase curta e deixa o
+// resto em "detalhes". As regras abaixo cobrem os textos longos que já existem.
+const RESUMO_MAXIMO = 120;
+
+// Textos do histórico importado que viram uma frase fixa
+const RESUMOS_DO_HISTORICO: [RegExp, string][] = [
+  [/^Contrato atualizado pelo relatório Locadora:[\s\S]*/, 'Contrato atualizado pelo relatório Locadora'],
+  [/^Importado do sistema de locação — Pedido (\d+)[\s\S]*/, 'Importado do sistema de locação (pedido $1)'],
+  [/^Restaurado do relatório exportado[\s\S]*/, 'Restaurado do relatório exportado'],
+  [/^Constava no controle antigo \(Controle_2026\.xlsx\) como (.+?)(?: \(Último usuário: .+\))? e não está no inventário atual do portal$/, 'Fora do portal: constava como $1 no controle antigo'],
+  [/^Planilha TROCAS \(data do arquivo\): /, 'Planilha TROCAS: '],
+  [/^Resumo da planilha TROCAS:[\s\S]*/, 'Resumo da planilha TROCAS'],
+  [/^Alterações: /, ''],
+];
+
+/** Frase curta para a tela e, separado, o que ela deixou de fora. */
+export function resumirRegistro(r: RegistroProtocolo): { resumo: string, detalhes: string[] } {
+  // Setas e datas no mesmo formato em todos os registros
+  let texto = r.descricao.replace(/➔/g, '→').replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, '$3/$2/$1');
+  const detalhes: string[] = [];
+  const situacao = /\s*\(situação na época: (.*)\)$/.exec(texto);
+  if (situacao) texto = texto.slice(0, situacao.index);
+  let resumo = texto;
+
+  if (r.origem === 'automatico') {
+    // A série já aparece na coluna Equipamento
+    resumo = texto
+      .replace(/^Atualizou o (notebook|celular|monitor) \S+: /, '')
+      .replace(/^Cadastrou o (notebook|celular|monitor) \S+ \((.*)\)$/, 'Cadastrado · $2')
+      .replace(/^Excluiu o (notebook|celular|monitor) \S+ \((.*)\)$/, 'Excluído · $2')
+      .replace(/; /g, ' · ');
+    for (const a of r.alteracoes || []) {
+      if (a.campo === 'Observações') detalhes.push(`Observações antes: ${a.antes || '-'}`, `Observações depois: ${a.depois || '-'}`);
+    }
+  } else if (r.origem === 'historico') {
+    for (const [regra, troca] of RESUMOS_DO_HISTORICO) resumo = resumo.replace(regra, troca);
+    resumo = resumo
+      .replace(/ · anotação: /, ' · ')
+      .replace(/ \| /g, ' · ')
+      // Justificativas entre parênteses no fim de cada parte, como "(data de integração)".
+      // Nomes de área, como "(Tech)", começam com maiúscula e ficam.
+      .split(' · ').map(parte => parte.replace(/\s*\((?!antes)[a-zà-ú][^()]*\)$/, '')).join(' · ');
+    // Só vale mostrar o texto completo se o resumo cortou alguma informação
+    if (resumo !== texto.replace(/^Alterações: /, '').replace(/ \| /g, ' · ')) detalhes.push(texto);
+  }
+
+  if (resumo.length > RESUMO_MAXIMO) {
+    if (!detalhes.includes(texto)) detalhes.unshift(texto);
+    resumo = `${resumo.slice(0, RESUMO_MAXIMO - 1).trimEnd()}…`;
+  }
+  if (situacao && situacao[1] !== '-') detalhes.push(`Situação na época: ${situacao[1]}`);
+  return { resumo, detalhes };
+}
 
 function criar<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', texto = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -110,7 +166,8 @@ export function initProtocolo(ctx: Contexto) {
     });
   }
 
-  function linhaDoProtocolo(r: RegistroProtocolo): HTMLTableRowElement {
+  /** Linha do registro e, se houver detalhes, a linha escondida logo abaixo. */
+  function linhasDoRegistro(r: RegistroProtocolo): HTMLTableRowElement[] {
     const tr = criar('tr');
     const tdQuando = criar('td', 'col-date', quandoRegistro(r));
     const tdQuem = criar('td', 'protocolo-autor', quem(r.autor));
@@ -126,19 +183,35 @@ export function initProtocolo(ctx: Contexto) {
       tdEquip.append(link);
     }
     if (!r.equipamento && !r.serie) tdEquip.textContent = '-';
-    const tdDescricao = criar('td', 'protocolo-descricao', r.descricao);
-    if (r.alteracoes?.length) tdDescricao.title = r.alteracoes.map(a => `${a.campo}: ${a.antes ?? '-'} → ${a.depois ?? '-'}`).join('\n');
+    const { resumo, detalhes } = resumirRegistro(r);
+    const tdDescricao = criar('td', 'protocolo-descricao', resumo);
     const [rotulo, classe] = tipoDoRegistro(r);
     const tdTipo = criar('td', 'col-center');
     tdTipo.append(criar('span', `status-badge ${classe}`, rotulo));
-    tr.append(tdQuando, tdQuem, tdEquip, tdDescricao, tdTipo);
-    return tr;
+    tr.append(tdQuando, tdEquip, tdDescricao, tdQuem, tdTipo);
+    if (!detalhes.length) return [tr];
+
+    const trDetalhe = criar('tr', 'protocolo-detalhe');
+    trDetalhe.hidden = true;
+    const tdDetalhe = criar('td');
+    tdDetalhe.colSpan = 5;
+    tdDetalhe.append(...detalhes.map(d => criar('p', '', d)));
+    trDetalhe.append(tdDetalhe);
+    const abrir = criar('button', 'protocolo-detalhes-btn', 'detalhes');
+    abrir.type = 'button';
+    abrir.onclick = () => {
+      trDetalhe.hidden = !trDetalhe.hidden;
+      abrir.textContent = trDetalhe.hidden ? 'detalhes' : 'ocultar';
+      tr.classList.toggle('aberto', !trDetalhe.hidden);
+    };
+    tdDescricao.append(abrir);
+    return [tr, trDetalhe];
   }
 
   function renderProtocolo() {
     const lista = filtrados();
     const visiveis = lista.slice(0, LIMITE_LINHAS);
-    corpo.replaceChildren(...visiveis.map(linhaDoProtocolo));
+    corpo.replaceChildren(...visiveis.flatMap(linhasDoRegistro));
     vazio.style.display = lista.length ? 'none' : 'block';
     vazio.textContent = registros.length ? 'Nenhum registro encontrado com esses filtros.' : 'Nenhum registro ainda.';
     resumo.textContent = lista.length > visiveis.length
@@ -391,14 +464,18 @@ export function initProtocolo(ctx: Contexto) {
     abrirLembretes: carregarLembretes,
     /** Exporta para o Excel os registros que passam pelos filtros da tela. */
     exportar() {
-      exportProtocolo(filtrados().map(r => ({
-        quando: quandoRegistro(r),
-        autor: r.autor,
-        tipo: tipoDoRegistro(r)[0],
-        equipamento: r.equipamento ? TIPO_ROTULO[r.equipamento] : '',
-        serie: r.serie || '',
-        descricao: r.descricao,
-      })));
+      exportProtocolo(filtrados().map(r => {
+        const { resumo, detalhes } = resumirRegistro(r);
+        return {
+          quando: quandoRegistro(r),
+          autor: r.autor,
+          tipo: tipoDoRegistro(r)[0],
+          equipamento: r.equipamento ? TIPO_ROTULO[r.equipamento] : '',
+          serie: r.serie || '',
+          resumo,
+          detalhes: detalhes.join('\n'),
+        };
+      }));
     },
   };
 }

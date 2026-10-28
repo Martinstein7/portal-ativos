@@ -914,3 +914,112 @@ select option {
   .lembrete-item { flex-wrap: wrap; }
   .lembrete-acoes { width: 100%; justify-content: flex-start; }
 }
+
+/* ─── Barra lateral (marca, usuário, navegação e opções) ──────────────────────── */
+.app-container {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  min-height: 100vh;
+}
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  width: 232px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 2rem 1rem 1.5rem;
+  border-right: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  z-index: 50;
+}
+.sidebar-brand { padding: 0 0.75rem; }
+.sidebar-brand h1 { font-size: 2rem; margin: 0 0 0.6rem; }
+.sidebar-user { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.78rem; font-weight: 600; overflow-wrap: anywhere; }
+.sidebar-nav { flex: 1; flex-direction: column; gap: 0.2rem; margin: 0; overflow-y: auto; }
+.sidebar-section {
+  margin: 1rem 0 0.4rem 0.75rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  opacity: 0.75;
+}
+.sidebar-section:first-child { margin-top: 0; }
+.sidebar-nav .tab-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  backdrop-filter: none;
+  text-align: left;
+}
+.sidebar-nav .tab-btn:hover { background: rgba(var(--accent-rgb), 0.12); color: var(--accent-secondary); }
+.sidebar-nav .tab-btn.active { background: var(--accent-primary); color: #fff; }
+.sidebar-footer { position: relative; }
+.sidebar-footer .header-dropdown-wrapper > .btn { width: 100%; justify-content: center; }
+.sidebar .header-dropdown-menu { top: auto; bottom: calc(100% + 10px); left: 0; right: auto; width: 100%; min-width: 0; }
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  max-width: 1680px; /* em telas largas, a tabela de notebooks cabe inteira */
+  margin: 0 auto;
+  padding: 2.5rem 2rem;
+}
+
+@media (max-width: 900px) {
+  .app-container { flex-direction: column; }
+  .sidebar {
+    position: static;
+    height: auto;
+    width: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    padding: 1rem;
+    border-right: none;
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .sidebar-brand { padding: 0; }
+  .sidebar-brand h1 { font-size: 1.5rem; margin-bottom: 0.2rem; }
+  .sidebar-nav { order: 3; width: 100%; flex: none; flex-direction: row; overflow-x: auto; }
+  .sidebar-section { display: none; }
+  .sidebar-nav .tab-btn { width: auto; white-space: nowrap; }
+  .sidebar-footer { margin-left: auto; }
+  .sidebar .header-dropdown-menu { top: calc(100% + 10px); bottom: auto; left: auto; right: 0; width: 240px; }
+  /* Sem margem automática: em coluna, ela faria o conteúdo crescer além da tela */
+  .app-main { margin: 0; width: 100%; padding: 1.5rem 1rem; }
+}
+
+/* ─── Relatório: linhas compactas, detalhes sob demanda ───────────────────────── */
+#protocolo-view .filter-section { gap: 0.75rem; }
+#protocolo-view .protocolo-periodo { gap: 0.35rem; }
+#protocolo-view .protocolo-periodo input { width: 9.25rem; padding: 0 0.6rem; }
+#protocolo-table td { padding-top: 0.7rem; padding-bottom: 0.7rem; }
+.protocolo-detalhes-btn {
+  margin-left: 0.5rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.protocolo-detalhes-btn:hover { text-decoration: underline; }
+#protocolo-table tr.aberto td { border-bottom: none; }
+.protocolo-detalhe td { padding-top: 0 !important; color: var(--text-secondary); font-size: 0.82rem; }
+.protocolo-detalhe p { margin: 0 0 0.3rem; line-height: 1.45; white-space: pre-wrap; }
