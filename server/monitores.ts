@@ -69,10 +69,10 @@ export function monitoresApiPlugin(): Plugin {
             return sendJson(res, 200, (await selectAll<MonitorDb>('monitores')).map(fromDb));
           }
           if (req.method === 'POST') {
-            await requireUser(req, 'editor');
+            const user = await requireUser(req, 'editor');
             const list: MonitorRow[] = await readJson(req);
             if (!Array.isArray(list)) throw new HttpError(400, 'Esperado uma lista de monitores.');
-            await replaceTable('monitores', list.map(toDb));
+            await replaceTable('monitores', list.map(toDb), user.email);
             return sendJson(res, 200, { ok: true });
           }
           throw new HttpError(405, 'Método não permitido.');

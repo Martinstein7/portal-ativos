@@ -39,13 +39,19 @@ export async function selectAll<T>(table: string): Promise<T[]> {
 }
 
 /**
+ * Cabeçalho com o e-mail de quem está gravando. Os gatilhos do protocolo (supabase/schema.sql)
+ * o leem para registrar o autor de cada alteração. Toda gravação deve enviá-lo.
+ */
+export const AUTOR_HEADER = 'x-portal-autor';
+
+/**
  * Grava a lista inteira de uma tabela (celulares e monitores são salvos assim):
  * insere ou atualiza as linhas enviadas e depois apaga as que ficaram de fora.
  * Nessa ordem, uma falha no meio deixa linhas a mais, nunca perde nenhuma.
  */
-export async function replaceTable(table: string, rows: { id: string }[]) {
-  if (rows.length) await run(db().from(table).upsert(rows), `Salvar ${table}`);
+export async function replaceTable(table: string, rows: { id: string }[], autor: string) {
+  if (rows.length) await run(db().from(table).upsert(rows).setHeader(AUTOR_HEADER, autor), `Salvar ${table}`);
   const remove = db().from(table).delete();
   const ids = rows.map(r => r.id);
-  await run(ids.length ? remove.not('id', 'in', `(${ids.join(',')})`) : remove.not('id', 'is', null), `Salvar ${table}`);
+  await run((ids.length ? remove.not('id', 'in', `(${ids.join(',')})`) : remove.not('id', 'is', null)).setHeader(AUTOR_HEADER, autor), `Salvar ${table}`);
 }

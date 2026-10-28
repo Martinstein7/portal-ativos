@@ -73,10 +73,10 @@ export function celularesApiPlugin(): Plugin {
             return sendJson(res, 200, (await selectAll<CelularDb>('celulares')).map(fromDb));
           }
           if (req.method === 'POST') {
-            await requireUser(req, 'editor');
+            const user = await requireUser(req, 'editor');
             const list: CelularRow[] = await readJson(req);
             if (!Array.isArray(list)) throw new HttpError(400, 'Esperado uma lista de celulares.');
-            await replaceTable('celulares', list.map(toDb));
+            await replaceTable('celulares', list.map(toDb), user.email);
             return sendJson(res, 200, { ok: true });
           }
           throw new HttpError(405, 'Método não permitido.');

@@ -1,7 +1,7 @@
 // ─── Notebooks (tabela "notebooks" do Supabase) ─────────────────────────────────
 import type { Plugin } from 'vite';
 import { requireUser, readJson, sendJson, sendError, HttpError } from './auth';
-import { db, run, selectAll } from './supabase';
+import { db, run, selectAll, AUTOR_HEADER } from './supabase';
 import { carregarCatalogo } from './catalogo';
 import { withContractDefaults, type ContractFields } from '../src/contratos';
 
@@ -96,24 +96,24 @@ export function notebooksApiPlugin(): Plugin {
               return sendJson(res, 200, sortNewestFirst((await selectAll<NotebookDb>('notebooks')).map(fromDb)));
             }
             case 'POST /upsert': {
-              await requireUser(req, 'editor');
+              const user = await requireUser(req, 'editor');
               const items: NotebookRow[] = await readJson(req);
               if (!Array.isArray(items)) throw new HttpError(400, 'Esperado uma lista de itens.');
               await carregarCatalogo();
               const rows = items.map(item => toDb(withContractDefaults(item, item.serial)));
-              if (rows.length) await run(db().from('notebooks').upsert(rows), 'Salvar notebooks');
+              if (rows.length) await run(db().from('notebooks').upsert(rows).setHeader(AUTOR_HEADER, user.email), 'Salvar notebooks');
               return sendJson(res, 200, { ok: true });
             }
             case 'POST /delete': {
-              await requireUser(req, 'editor');
+              const user = await requireUser(req, 'editor');
               const ids: string[] = await readJson(req);
               if (!Array.isArray(ids)) throw new HttpError(400, 'Esperado uma lista de IDs.');
-              if (ids.length) await run(db().from('notebooks').delete().in('id', ids), 'Excluir notebooks');
+              if (ids.length) await run(db().from('notebooks').delete().in('id', ids).setHeader(AUTOR_HEADER, user.email), 'Excluir notebooks');
               return sendJson(res, 200, { ok: true });
             }
             case 'POST /reset': {
-              await requireUser(req, 'admin');
-              await run(db().from('notebooks').delete().not('id', 'is', null), 'Limpar notebooks');
+              const user = await requireUser(req, 'admin');
+              await run(db().from('notebooks').delete().not('id', 'is', null).setHeader(AUTOR_HEADER, user.email), 'Limpar notebooks');
               return sendJson(res, 200, { ok: true });
             }
           }
