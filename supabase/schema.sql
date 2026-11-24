@@ -52,11 +52,12 @@ create table if not exists celulares (
   atualizado_em   timestamptz not null default now()
 );
 
--- ─── Monitores (sem vínculo de usuário) ─────────────────────────────────────────
+-- ─── Monitores ──────────────────────────────────────────────────────────────────
 create table if not exists monitores (
   id              uuid primary key default gen_random_uuid(),
   serie           text not null,
   modelo          text not null default '-',
+  usuario         text not null default '-',  -- quem está com o monitor; '-' = ninguém
   situacao        text not null default 'ativo' check (situacao in ('ativo', 'estoque', 'defeito', 'perdido')),
   observacoes     text not null default '',
   contrato        text not null default '',
@@ -91,6 +92,7 @@ create table if not exists configuracoes (
 alter table notebooks add column if not exists inicio_contrato date;
 alter table celulares add column if not exists inicio_contrato date;
 alter table monitores add column if not exists inicio_contrato date;
+alter table monitores add column if not exists usuario text not null default '-';
 
 create or replace trigger notebooks_atualizado_em before update on notebooks
   for each row execute function definir_atualizado_em();
@@ -183,12 +185,11 @@ language sql immutable as $$
     when 'notebook' then
       case when linha ->> 'usuario' ~* '^(ESTOQUE|TREINAMENTO|QUEBRADA|DEVOLVIDA|PERDIDO|REVERSA)'
         then 'em ' || (linha ->> 'usuario') else 'com ' || (linha ->> 'usuario') end
-    when 'celular' then
+    else  -- celular e monitor: situação e, se houver, com quem está
       initcap(linha ->> 'situacao') || case
         when coalesce(nullif(linha ->> 'usuario', ''), '-') = '-' then ''
         when linha ->> 'usuario' ~* '^estoque' then ', em estoque'
         else ', com ' || (linha ->> 'usuario') end
-    else initcap(linha ->> 'situacao')
   end;
 $$;
 
