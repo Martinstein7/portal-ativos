@@ -169,9 +169,10 @@ export async function exportToExcel(data: Notebook[]) {
     const isDevolvida= n.user.toLowerCase().includes('devolvid');
     const isReverse  = n.user.toLowerCase().includes('reversa:');
     const isLost     = n.user.toLowerCase().includes('perdid');
+    const isSinistro = isLost && n.user.toLowerCase().includes('sinistro');
     const isTraining = n.user.toLowerCase().includes('treinamento');
     const inStock    = n.user.toLowerCase().includes('estoque');
-    const status     = isBroken ? 'Defeito' : isDevolvida ? 'Devolvida' : isLost ? 'Perdido' : isReverse ? 'Reversa' : isTraining ? 'Treinamento' : inStock ? 'Estoque' : 'Em Uso';
+    const status     = isBroken ? 'Defeito' : isDevolvida ? 'Devolvida' : isSinistro ? 'Sinistro' : isLost ? 'Perdido' : isReverse ? 'Reversa' : isTraining ? 'Treinamento' : inStock ? 'Estoque' : 'Em Uso';
     return {
       serial:        n.serial,
       model:         n.model || '-',

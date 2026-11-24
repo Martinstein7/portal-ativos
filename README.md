@@ -9,6 +9,8 @@ Roda numa máquina da empresa e fica acessível pela rede interna.
 - **Barra lateral** com a navegação: Notebooks, Celulares, Monitores e Devolvidos (inventário), Lembretes e Relatório (acompanhamento), e o menu Opções no rodapé. Em telas estreitas, ela vira uma faixa no topo.
 - **Inventário por tipo de equipamento.** Notebooks, Celulares e Monitores, mais **Devolvidos**, que reúne o que já voltou para a locadora.
 - **Situações.** Em uso, estoque, treinamento, defeito, perdido e reversa. Cada mudança fica no **histórico** do equipamento, com data e autor.
+  - Nos notebooks, **sinistro** é um tipo de perda: aparece no card "Perdidas / Sinistro", junto com as perdidas, com a etiqueta roxa.
+  - Nos monitores, **Defeito / Manutenção** tem card próprio, separado dos perdidos.
 - **Contratos.** Cada equipamento tem contrato, valor mensal, início e fim do contrato.
   - O início é o que vier depois entre a assinatura do contrato e a instalação da máquina. Na tabela, aparece embaixo do fim ("desde 09/01/2024").
     - 00001 e 00002 foram assinados em 02/01/2023, e o 00003 em 01/02/2024.

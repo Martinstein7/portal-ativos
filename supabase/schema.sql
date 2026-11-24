@@ -21,7 +21,7 @@ create table if not exists notebooks (
   serie           text not null,
   modelo          text not null default '-',
   -- "Nome (Área)" de quem usa, ou a situação: ESTOQUE, TREINAMENTO, QUEBRADA,
-  -- DEVOLVIDA, PERDIDO, "REVERSA: Nome"
+  -- DEVOLVIDA, PERDIDO, "PERDIDO - SINISTRO", "REVERSA: Nome"
   usuario         text not null default 'ESTOQUE',
   data_entrega    date,
   data_devolucao  date,

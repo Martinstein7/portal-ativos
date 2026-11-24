@@ -836,10 +836,15 @@ addBtn.addEventListener('click', () => {
 });
 
 // ─── STATUS FIELD ──────────────────────────────────────────────────────────────
-function computeStatus(item: Notebook): 'use'|'stock'|'broken'|'warranty'|'lost'|'training' {
+// Sinistro é um tipo de perda: como contém "PERDIDO", conta e filtra junto com as perdidas
+// (e o protocolo do banco já o trata como status); só a etiqueta muda de cor.
+const SINISTRO_USER = 'PERDIDO - SINISTRO';
+
+function computeStatus(item: Notebook): 'use'|'stock'|'broken'|'warranty'|'lost'|'sinistro'|'training' {
   const u = item.user.toLowerCase();
   if (u.includes('quebrad')) return 'broken';
   if (u.includes('devolvid')) return 'warranty';
+  if (u.includes('sinistro')) return 'sinistro';
   if (u.includes('perdid')) return 'lost';
   if (u.includes('treinamento')) return 'training';
   if (u.includes('estoque') || item.user.trim() === '') return 'stock';
@@ -888,6 +893,7 @@ addForm.addEventListener('submit', async (e) => {
   else if (status === 'broken') finalUser = 'QUEBRADA';
   else if (status === 'warranty') finalUser = 'DEVOLVIDA';
   else if (status === 'lost') finalUser = 'PERDIDO';
+  else if (status === 'sinistro') finalUser = SINISTRO_USER;
   else if (status === 'training') finalUser = 'TREINAMENTO';
   else finalUser = nameCargoUser; // 'use'
 
@@ -1001,7 +1007,7 @@ function isNotebookInContract(i: Notebook): boolean {
 }
 let currentSort: SortState = { column: 'serial', direction: 'asc' };
 
-const NOTEBOOK_STATUS_ORDER = ['use', 'training', 'stock', 'broken', 'lost', 'warranty'];
+const NOTEBOOK_STATUS_ORDER = ['use', 'training', 'stock', 'broken', 'lost', 'sinistro', 'warranty'];
 function notebookSortKey(i: Notebook, column: string): SortKey {
   if (i.user.toLowerCase().includes('reversa:') && column === 'situacao') return NOTEBOOK_STATUS_ORDER.length;
   switch (column) {
@@ -1101,6 +1107,7 @@ function renderTable() {
     const isDevolvida = !isBroken && item.user.toLowerCase().includes('devolvid');
     const isReverse   = !isBroken && !isDevolvida && item.user.toLowerCase().includes('reversa:');
     const isPerdido   = !isBroken && !isDevolvida && !isReverse && item.user.toLowerCase().includes('perdid');
+    const isSinistro  = isPerdido && item.user.toLowerCase().includes('sinistro');
     const isTreinamento = !isBroken && !isDevolvida && !isReverse && !isPerdido && item.user.toLowerCase().includes('treinamento');
     const isInStock   = !isBroken && !isDevolvida && !isReverse && !isPerdido && !isTreinamento && (item.user.toLowerCase().includes('estoque') || item.user.trim() === '');
 
@@ -1109,6 +1116,7 @@ function renderTable() {
     else if (isBroken)    { statusClass = 'status-broken';   statusText = 'Defeito'; }
     else if (isDevolvida) { statusClass = 'status-warranty'; statusText = 'Devolvida'; }
     else if (isReverse)   { statusClass = 'status-reversa';  statusText = 'Reversa'; }
+    else if (isSinistro)  { statusClass = 'status-sinistro'; statusText = 'Sinistro'; }
     else if (isPerdido)   { statusClass = 'status-lost';     statusText = 'Perdido'; }
     else if (isTreinamento) { statusClass = 'status-training'; statusText = 'Treinamento'; }
     else if (isInStock)   { statusClass = 'status-in-stock'; statusText = 'Estoque'; }
@@ -1221,6 +1229,11 @@ function renderTable() {
         lostBtn.textContent = 'Perdido';
         lostBtn.onclick = () => markAsLostCloud(item.id);
 
+        const sinistroBtn = document.createElement('button');
+        sinistroBtn.className = 'dropdown-item';
+        sinistroBtn.textContent = 'Sinistro';
+        sinistroBtn.onclick = () => markAsSinistroCloud(item.id);
+
         const trainingBtn = document.createElement('button');
         trainingBtn.className = 'dropdown-item btn-mark-training';
         trainingBtn.textContent = 'Treinamento';
@@ -1234,7 +1247,7 @@ function renderTable() {
         deleteBtn.textContent = 'Excluir';
         deleteBtn.onclick = () => handleSoftDelete(item.id);
 
-        dropdown.append(brokenBtn, warrantyBtn, lostBtn, trainingBtn, divider, deleteBtn);
+        dropdown.append(brokenBtn, warrantyBtn, lostBtn, sinistroBtn, trainingBtn, divider, deleteBtn);
       }
       actionsWrapper.append(trigger);
       tdActions.appendChild(actionsWrapper);
@@ -1279,6 +1292,11 @@ async function markAsLostCloud(id: string) {
   if (!canEdit() || !confirm('Marcar como perdido?')) return;
   const item = inventory.find(i => i.id === id);
   if (item) { item.history.push({ date: today(), user: 'PERDIDO', notes: 'Marcado como perdido', actor: currentUserEmail }); item.user = 'PERDIDO'; await syncItem(item); loadFromStorage(); }
+}
+async function markAsSinistroCloud(id: string) {
+  if (!canEdit() || !confirm('Marcar como sinistro?')) return;
+  const item = inventory.find(i => i.id === id);
+  if (item) { item.history.push({ date: today(), user: SINISTRO_USER, notes: 'Marcado como sinistro', actor: currentUserEmail }); item.user = SINISTRO_USER; await syncItem(item); loadFromStorage(); }
 }
 async function markAsTrainingCloud(id: string) {
   if (!canEdit() || !confirm('Marcar como treinamento?')) return;
