@@ -216,12 +216,14 @@ export async function exportMonitores(data: Monitor[]) {
   await downloadSheet('Monitores', 'EMPRESA_Monitores', [
     { header: 'Nº de Série',        key: 'serial',        width: 24 },
     { header: 'Modelo',             key: 'model',         width: 50 },
-    { header: 'Situação',           key: 'status',        width: 14 },
+    { header: 'Usuário',            key: 'user',          width: 32 },
+    { header: 'Situação',           key: 'status',        width: 22 },
     { header: 'Observações',        key: 'notes',         width: 40 },
     ...CONTRACT_COLUMNS,
   ], [...data].sort((a, b) => bySerial(a.serial, b.serial)).map(m => ({
     serial: m.serial,
     model:  m.model || '-',
+    user:   m.user || '-',
     status: MONITOR_STATUS_TEXT[m.status] || 'Ativo',
     notes:  m.notes || '',
     ...contractValues(m)

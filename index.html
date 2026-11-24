@@ -280,7 +280,7 @@
 
         <div class="filter-section" id="monitores-toolbar" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 1.5rem;">
           <button class="btn btn-primary" id="add-monitor-btn" style="white-space: nowrap; height: 3.5rem; padding: 0 1.5rem; border-radius: 16px;">Adicionar Monitor</button>
-          <input type="text" class="search-bar" id="monitor-search-input" placeholder="Pesquisar por série ou modelo..." style="margin-bottom: 0; flex: 1; height: 3.5rem;" />
+          <input type="text" class="search-bar" id="monitor-search-input" placeholder="Pesquisar por série, modelo ou usuário..." style="margin-bottom: 0; flex: 1; height: 3.5rem;" />
           <select class="contract-filter" id="monitor-fim-filter" title="Filtrar pelo fim do contrato"></select>
         </div>
 
@@ -291,6 +291,7 @@
               <tr>
                 <th class="sortable" data-sort="serial">Nº de Série</th>
                 <th class="sortable" data-sort="model">Modelo</th>
+                <th class="sortable col-wide" data-sort="user">Usuário</th>
                 <th class="sortable col-center" data-sort="valor_mensal">Valor/mês</th>
                 <th class="sortable col-center" data-sort="fim_contrato">Fim do contrato</th>
                 <th class="sortable col-center" data-sort="situacao">Situação</th>
@@ -515,6 +516,10 @@
           <div class="form-group">
             <label>Modelo</label>
             <input type="text" id="monitor-form-model" name="model" placeholder="Ex: Monitor Samsung 22 Full HDMI/VGA" />
+          </div>
+          <div class="form-group">
+            <label>Usuário</label>
+            <input type="text" id="monitor-form-user" name="user" placeholder="Nome do colaborador" />
           </div>
           <div class="form-group">
             <label>Situação</label>

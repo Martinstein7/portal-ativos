@@ -1,4 +1,4 @@
-// ─── Monitores (tabela "monitores" do Supabase, sem vínculo de usuário) ─────────
+// ─── Monitores (tabela "monitores" do Supabase) ─────────────────────────────────
 // O portal envia a lista inteira a cada gravação (ver src/services/monitores.ts).
 import type { Plugin } from 'vite';
 import { requireUser, readJson, sendJson, sendError, HttpError } from './auth';
@@ -15,6 +15,7 @@ interface MonitorRow extends Partial<ContractFields> {
   id: string;
   serial: string;
   model: string;
+  user: string;
   status: Status;
   notes: string;
   history: History;
@@ -26,6 +27,7 @@ interface MonitorDb extends Omit<ContractFields, 'inicio_contrato'> {
   id: string;
   serie: string;
   modelo: string;
+  usuario: string;
   situacao: Status;
   observacoes: string;
   historico: History;
@@ -36,6 +38,7 @@ function fromDb(r: MonitorDb): MonitorRow {
     id:           r.id,
     serial:       r.serie,
     model:        r.modelo,
+    user:         r.usuario === '-' ? '' : (r.usuario || ''),
     status:       r.situacao,
     notes:        r.observacoes,
     contrato:     r.contrato,
@@ -51,6 +54,7 @@ function toDb(m: MonitorRow): MonitorDb {
     id:           m.id,
     serie:        m.serial,
     modelo:       m.model || '-',
+    usuario:      (m.user || '').trim() || '-',
     situacao:     STATUS.includes(m.status) ? m.status : 'ativo',
     observacoes:  m.notes || '',
     contrato:     m.contrato || '',

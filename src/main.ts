@@ -1723,6 +1723,7 @@ function monitorSortKey(m: Monitor, column: string): SortKey {
     case 'fim_contrato': return fimSortKey(m);
     case 'valor_mensal': return m.valor_mensal ?? null;
     case 'model':        return textSortKey(shortModel(m.model || ''));
+    case 'user':         return textSortKey(m.user);
     default:             return textSortKey(m.serial);
   }
 }
@@ -1750,6 +1751,7 @@ addMonitorBtn.addEventListener('click', () => {
   monitorModalTitle.textContent = 'Adicionar Monitor';
   monitorForm.reset();
   fillContractInputs('monitor-form', null);
+  updateMonitorUserFieldVisibility();
   monitorModal.style.display = 'flex';
 });
 setupContractInputs('monitor-form', document.getElementById('monitor-form-serial') as HTMLInputElement);
@@ -1758,6 +1760,17 @@ monitorCloseModal.addEventListener('click', () => { monitorModal.style.display =
 function monitorStatusFromForm(value: FormDataEntryValue | null): Monitor['status'] {
   return value === 'estoque' ? 'estoque' : value === 'defeito' ? 'defeito' : value === 'perdido' ? 'perdido' : 'ativo';
 }
+
+// Como nos celulares: em Estoque ou Perdido o monitor não fica com ninguém, então o campo some
+function monitorClearsUser(status: Monitor['status']): boolean {
+  return status === 'estoque' || status === 'perdido';
+}
+const monitorFormStatus = document.getElementById('monitor-form-status') as HTMLSelectElement;
+const monitorFormUserGroup = (document.getElementById('monitor-form-user') as HTMLInputElement).closest('.form-group') as HTMLElement;
+function updateMonitorUserFieldVisibility() {
+  monitorFormUserGroup.style.display = monitorClearsUser(monitorStatusFromForm(monitorFormStatus.value)) ? 'none' : '';
+}
+monitorFormStatus.addEventListener('change', updateMonitorUserFieldVisibility);
 
 monitorForm.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -1770,6 +1783,7 @@ monitorForm.addEventListener('submit', async (e) => {
     id: editingMonitorId || crypto.randomUUID(),
     serial: (formData.get('serial') as string).trim(),
     model: (formData.get('model') as string || '').trim(),
+    user: monitorClearsUser(status) ? '' : (formData.get('user') as string || '').trim(),
     status,
     notes: (formData.get('notes') as string || '').trim(),
     ...readContractInputs('monitor-form'),
@@ -1782,6 +1796,7 @@ monitorForm.addEventListener('submit', async (e) => {
     const changes: string[] = [];
     if (oldMonitor.serial !== monitor.serial) changes.push(`Série: ${oldMonitor.serial} ➔ ${monitor.serial}`);
     if (oldMonitor.model !== monitor.model)   changes.push(`Modelo: ${oldMonitor.model} ➔ ${monitor.model}`);
+    if ((oldMonitor.user || '') !== monitor.user) changes.push(`Usuário: ${oldMonitor.user || '-'} ➔ ${monitor.user || '-'}`);
     if (oldMonitor.status !== monitor.status) changes.push(`Situação: ${oldMonitor.status} ➔ ${monitor.status}`);
     if (oldMonitor.notes !== monitor.notes)   changes.push('Notas alteradas');
     changes.push(...contractChanges(oldMonitor, monitor as ContractFields));
@@ -1815,8 +1830,10 @@ function startEditMonitor(id: string) {
   (document.getElementById('monitor-form-serial') as HTMLInputElement).value = m.serial;
   (document.getElementById('monitor-form-model')  as HTMLInputElement).value = m.model;
   (document.getElementById('monitor-form-status') as HTMLSelectElement).value = m.status;
+  (document.getElementById('monitor-form-user')   as HTMLInputElement).value = m.user || '';
   (document.getElementById('monitor-form-notes')  as HTMLTextAreaElement).value = m.notes;
   fillContractInputs('monitor-form', m);
+  updateMonitorUserFieldVisibility();
   monitorModal.style.display = 'flex';
 }
 
@@ -1836,6 +1853,7 @@ async function markMonitorDefeito(id: string) {
 async function markMonitorEstoque(id: string) {
   const m = monitores.find(x => x.id === id); if (!m) return;
   m.status = 'estoque';
+  m.user = '';
   m.history.push({ date: today(), user: 'estoque', notes: 'Retornou ao estoque', actor: currentUserEmail });
   try {
     await saveMonitores(monitores);
@@ -1849,6 +1867,7 @@ async function markMonitorLost(id: string) {
   if (!confirm('Marcar este monitor como perdido?')) return;
   const m = monitores.find(x => x.id === id); if (!m) return;
   m.status = 'perdido';
+  m.user = '';
   m.history.push({ date: today(), user: 'perdido', notes: 'Marcado como perdido', actor: currentUserEmail });
   try {
     await saveMonitores(monitores);
@@ -1923,6 +1942,7 @@ function renderMonitoresTable() {
   bindSortHeaders(document.querySelector('#monitores-table thead') as HTMLElement, monitorSort, renderMonitoresTable);
   if (query) visibleMonitores = visibleMonitores.filter(m =>
     m.serial.toLowerCase().includes(query) ||
+    (m.user && m.user.toLowerCase().includes(query)) ||
     (m.model && m.model.toLowerCase().includes(query))
   );
 
@@ -1936,6 +1956,7 @@ function renderMonitoresTable() {
 
     const tdSerial = document.createElement('td'); tdSerial.className = 'col-serial'; tdSerial.textContent = m.serial;
     const tdModel  = modelCell(m.model);
+    const tdUser   = document.createElement('td'); tdUser.className = 'col-wide'; tdUser.textContent = m.user || '-';
 
     const statusClassMap: Record<Monitor['status'], string> = {
       ativo: 'status-in-use', estoque: 'status-in-stock', defeito: 'status-broken', perdido: 'status-lost'
@@ -2006,7 +2027,7 @@ function renderMonitoresTable() {
     tdActions.appendChild(actionsWrapper);
     monitorActionDropdownsRoot.appendChild(dropdown);
 
-    tr.append(tdSerial, tdModel, ...contractCells(m), tdStatus, tdActions);
+    tr.append(tdSerial, tdModel, tdUser, ...contractCells(m), tdStatus, tdActions);
     monitoresBody.appendChild(tr);
   });
 }
@@ -2089,7 +2110,7 @@ const protocoloUi = initProtocolo({
       devolvido: c.status === 'devolvido',
     })),
     ...monitores.map(m => ({
-      tipo: 'monitor' as const, serie: m.serial, descricao: shortModel(m.model),
+      tipo: 'monitor' as const, serie: m.serial, descricao: `${shortModel(m.model)} · ${m.user || '-'}`,
       contrato: m.contrato || '', fim_contrato: m.fim_contrato || '', valor_mensal: m.valor_mensal ?? null,
       devolvido: false,
     })),

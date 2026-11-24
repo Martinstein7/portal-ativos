@@ -7,6 +7,7 @@ export interface Monitor extends Partial<ContractFields> {
   id: string;
   serial: string;
   model: string;
+  user: string;  // vazio = ninguém (no banco, '-')
   status: 'ativo' | 'estoque' | 'defeito' | 'perdido';
   notes: string;
   history: { date: string, user: string, notes: string, actor: string }[];
