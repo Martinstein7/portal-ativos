@@ -91,7 +91,8 @@ function contractValues(item: Partial<ContractFields>) {
 
 // Cor da célula "Situação", pelo texto que aparece nela
 const STATUS_COLORS: Record<string, string> = {
-  'Defeito': 'FF6366F1', 'Perdido': 'FFF87171', 'Reversa': 'FFA855F7', 'Treinamento': 'FF3B82F6',
+  'Defeito': 'FF6366F1', 'Defeito / Manutenção': 'FF6366F1', 'Perdido': 'FFF87171', 'Sinistro': 'FF7E22CE',
+  'Reversa': 'FFA855F7', 'Treinamento': 'FF3B82F6',
   'Devolvida': 'FF0D9488', 'Devolvido': 'FF0D9488', 'Estoque': 'FF10B981', 'Em Uso': 'FFFFB73F', 'Ativo': 'FFFFB73F'
 };
 
@@ -207,7 +208,7 @@ export async function exportCelulares(data: Celular[]) {
 }
 
 const MONITOR_STATUS_TEXT: Record<Monitor['status'], string> = {
-  ativo: 'Ativo', estoque: 'Estoque', defeito: 'Defeito', perdido: 'Perdido'
+  ativo: 'Ativo', estoque: 'Estoque', defeito: 'Defeito / Manutenção', perdido: 'Perdido'
 };
 
 export async function exportMonitores(data: Monitor[]) {

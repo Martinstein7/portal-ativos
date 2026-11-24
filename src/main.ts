@@ -136,6 +136,7 @@ const celularContratoValue = document.getElementById('celular-contrato-value') a
 const devolvidosBody     = document.getElementById('devolvidos-body')       as HTMLElement;
 const devolvidosEmpty    = document.getElementById('devolvidos-empty')      as HTMLElement;
 const devolvidosSearch   = document.getElementById('devolvidos-search-input') as HTMLInputElement;
+const celularDefeitoCount = document.getElementById('celular-defeito-count') as HTMLElement;
 const celularPerdidosCount = document.getElementById('celular-perdidos-count') as HTMLElement;
 
 // ─── DOM — Monitores ────────────────────────────────────────────────────────────
@@ -150,6 +151,7 @@ const monitoresEmpty     = document.getElementById('monitores-empty')      as HT
 const monitorTotalCount  = document.getElementById('monitor-total-count')  as HTMLElement;
 const monitorAtivosCount = document.getElementById('monitor-ativos-count') as HTMLElement;
 const monitorEstoqueCount = document.getElementById('monitor-estoque-count') as HTMLElement;
+const monitorDefeitoCount = document.getElementById('monitor-defeito-count') as HTMLElement;
 const monitorPerdidosCount = document.getElementById('monitor-perdidos-count') as HTMLElement;
 const monitorSearchInput = document.getElementById('monitor-search-input') as HTMLInputElement;
 const notebookFimFilter  = document.getElementById('notebook-fim-filter')  as HTMLSelectElement;
@@ -1580,11 +1582,13 @@ function renderCelularesTable() {
   const total = comEmpresa.length;
   const ativos = comEmpresa.filter(c => c.status === 'ativo').length;
   const noContrato = comEmpresa.filter(c => c.contrato);
+  const defeito = comEmpresa.filter(c => c.status === 'defeito').length;
   const perdidos = comEmpresa.filter(c => c.status === 'perdido').length;
   celularTotalCount.textContent = String(total);
   celularAtivosCount.textContent = String(ativos);
   celularContratoCount.textContent = String(noContrato.length);
   celularContratoValue.textContent = `${formatValor(noContrato.reduce((s, c) => s + (c.valor_mensal || 0), 0))}/mês`;
+  celularDefeitoCount.textContent = String(defeito);
   celularPerdidosCount.textContent = String(perdidos);
   renderDevolvidos();
   renderContractSummary('celular-contract-summary', celulares.filter(c => c.status !== 'devolvido'));
@@ -1799,10 +1803,10 @@ function startEditMonitor(id: string) {
 }
 
 async function markMonitorDefeito(id: string) {
-  if (!confirm('Marcar como defeito?')) return;
+  if (!confirm('Marcar como defeito / manutenção?')) return;
   const m = monitores.find(x => x.id === id); if (!m) return;
   m.status = 'defeito';
-  m.history.push({ date: today(), user: 'defeito', notes: 'Defeito', actor: currentUserEmail });
+  m.history.push({ date: today(), user: 'defeito', notes: 'Defeito / Manutenção', actor: currentUserEmail });
   try {
     await saveMonitores(monitores);
     await loadMonitores();
@@ -1883,10 +1887,12 @@ function renderMonitoresTable() {
   const total = monitores.length;
   const ativos = monitores.filter(m => m.status === 'ativo').length;
   const estoque = monitores.filter(m => m.status === 'estoque').length;
-  const perdidos = monitores.filter(m => m.status === 'perdido' || m.status === 'defeito').length;
+  const defeito = monitores.filter(m => m.status === 'defeito').length;
+  const perdidos = monitores.filter(m => m.status === 'perdido').length;
   monitorTotalCount.textContent = String(total);
   monitorAtivosCount.textContent = String(ativos);
   monitorEstoqueCount.textContent = String(estoque);
+  monitorDefeitoCount.textContent = String(defeito);
   monitorPerdidosCount.textContent = String(perdidos);
   renderContractSummary('monitor-contract-summary', monitores);
 
@@ -1917,7 +1923,7 @@ function renderMonitoresTable() {
       ativo: 'status-in-use', estoque: 'status-in-stock', defeito: 'status-broken', perdido: 'status-lost'
     };
     const statusTextMap: Record<Monitor['status'], string> = {
-      ativo: 'Ativo', estoque: 'Estoque', defeito: 'Defeito', perdido: 'Perdido'
+      ativo: 'Ativo', estoque: 'Estoque', defeito: 'Defeito / Manutenção', perdido: 'Perdido'
     };
     const tdStatus = document.createElement('td');
     tdStatus.className = 'col-center';
@@ -1950,7 +1956,7 @@ function renderMonitoresTable() {
 
     const brokenBtn = document.createElement('button');
     brokenBtn.className = 'dropdown-item';
-    brokenBtn.textContent = 'Defeito';
+    brokenBtn.textContent = 'Defeito / Manutenção';
     brokenBtn.onclick = () => markMonitorDefeito(m.id);
 
     const stockBtn = document.createElement('button');

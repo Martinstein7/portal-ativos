@@ -199,7 +199,7 @@
 
       <!-- ─── Celulares (estrutura visual — aguardando base de dados) ─── -->
       <div id="celulares-view" class="view-panel" style="display: none;">
-        <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="stats-grid" style="grid-template-columns: repeat(5, 1fr);">
           <div class="stat-card celular-stat-card active" data-status="all">
             <span class="stat-label">Total de Celulares</span>
             <span class="stat-value" id="celular-total-count">0</span>
@@ -212,6 +212,10 @@
             <span class="stat-label">No Contrato</span>
             <span class="stat-value" id="celular-contrato-count" style="color: #5eead4;">0</span>
             <span class="stat-sub" id="celular-contrato-value"></span>
+          </div>
+          <div class="stat-card celular-stat-card" data-status="defeito">
+            <span class="stat-label">Com Defeito</span>
+            <span class="stat-value" id="celular-defeito-count" style="color: #a5b4fc;">0</span>
           </div>
           <div class="stat-card celular-stat-card" data-status="perdido">
             <span class="stat-label">Perdidos</span>
@@ -251,7 +255,7 @@
 
       <!-- ─── Monitores ──────────────────────────────────────────────────────────────── -->
       <div id="monitores-view" class="view-panel" style="display: none;">
-        <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="stats-grid" style="grid-template-columns: repeat(5, 1fr);">
           <div class="stat-card monitor-stat-card active" data-status="all">
             <span class="stat-label">Total de Monitores</span>
             <span class="stat-value" id="monitor-total-count">0</span>
@@ -264,8 +268,12 @@
             <span class="stat-label">Estoque</span>
             <span class="stat-value" id="monitor-estoque-count" style="color: var(--success);">0</span>
           </div>
+          <div class="stat-card monitor-stat-card" data-status="defeito">
+            <span class="stat-label">Defeito / Manutenção</span>
+            <span class="stat-value" id="monitor-defeito-count" style="color: #a5b4fc;">0</span>
+          </div>
           <div class="stat-card monitor-stat-card" data-status="perdido">
-            <span class="stat-label">Perdidos / Defeito</span>
+            <span class="stat-label">Perdidos</span>
             <span class="stat-value" id="monitor-perdidos-count" style="color: #f87171;">0</span>
           </div>
         </div>
@@ -512,7 +520,7 @@
             <select id="monitor-form-status" name="status">
               <option value="ativo">Ativo</option>
               <option value="estoque">Estoque</option>
-              <option value="defeito">Defeito</option>
+              <option value="defeito">Defeito / Manutenção</option>
               <option value="perdido">Perdido</option>
             </select>
           </div>
