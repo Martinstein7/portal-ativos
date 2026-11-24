@@ -56,6 +56,12 @@ export const auth = {
     session.set(data.token);
   },
 
+  /** Invalida a senha atual e devolve o token do link para a pessoa definir outra. */
+  async resetPassword(email: string): Promise<string> {
+    const { token } = await apiFetch<{ token: string }>('/api/auth/reset', { email });
+    return token;
+  },
+
   async updateUserRole(email: string, role: UserRole) {
     await apiFetch('/api/auth/role', { email, role });
   },

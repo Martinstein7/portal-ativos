@@ -54,8 +54,8 @@
     <!-- Convite: a pessoa define a própria senha -->
     <div id="invite-overlay" class="login-screen" style="display: none;">
       <div class="login-box">
-        <h1 style="font-size: 2rem; margin-bottom: 0.5rem; color: var(--text-primary);">Criar seu acesso</h1>
-        <p style="color: var(--text-secondary); margin-bottom: 2rem;">Você foi convidado para o Portal de Ativos. Defina sua senha.</p>
+        <h1 id="accept-invite-title" style="font-size: 2rem; margin-bottom: 0.5rem; color: var(--text-primary);">Criar seu acesso</h1>
+        <p id="accept-invite-text" style="color: var(--text-secondary); margin-bottom: 2rem;">Você foi convidado para o Portal de Ativos. Defina sua senha.</p>
         <form id="accept-invite-form">
           <div class="form-group" style="text-align: left;">
             <label>E-mail</label>
@@ -720,6 +720,26 @@
             </div>
             <button type="submit" class="btn btn-primary" style="width: 100%;">Salvar Permissão</button>
           </form>
+        </div>
+
+        <!-- Redefinir Senha — visível só para admin -->
+        <div class="settings-section" id="reset-pass-section" style="display: none;">
+          <h3>Redefinir Senha</h3>
+          <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">Para quem esqueceu a senha. A senha atual para de funcionar e a pessoa define outra pelo link.</p>
+          <form id="reset-pass-form">
+            <div class="form-group">
+              <label>E-mail do usuário</label>
+              <input type="email" id="reset-pass-email" required placeholder="usuario@empresa.com.br" />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Gerar Link de Redefinição</button>
+          </form>
+          <div id="reset-pass-result" style="display: none; margin-top: 1rem;">
+            <label style="display:block; font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Envie este link para a pessoa definir a nova senha:</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <input type="text" id="reset-pass-link" readonly style="flex: 1;" />
+              <button type="button" class="btn" id="btn-copy-reset-pass">Copiar</button>
+            </div>
+          </div>
         </div>
 
         <div class="settings-section">

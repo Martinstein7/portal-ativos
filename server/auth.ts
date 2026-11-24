@@ -234,6 +234,20 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       return sendJson(res, 200, { token: signSession(await sessionSecret(), user.email), email: user.email, role: user.role });
     }
 
+    case 'POST /reset': {
+      const admin = await requireUser(req, 'admin');
+      const body = await readJson(req);
+      const user = await findUser(normalizeEmail(body.email));
+      if (!user) throw new HttpError(404, 'Usuário não encontrado.');
+      if (user.email === admin.email) throw new HttpError(400, 'Para trocar a sua própria senha, use "Alterar Senha" no menu.');
+      // A senha antiga para de funcionar na hora; a pessoa define outra pelo link (mesmo fluxo do convite)
+      delete user.salt;
+      delete user.hash;
+      user.invite = newInviteToken();
+      await saveUser(user);
+      return sendJson(res, 200, { token: user.invite });
+    }
+
     case 'POST /role': {
       await requireUser(req, 'admin');
       const body = await readJson(req);

@@ -34,7 +34,7 @@ Roda numa máquina da empresa e fica acessível pela rede interna.
   | Editor | ver e alterar |
   | Admin | tudo, incluindo usuários |
 
-  O admin cria acessos por **link de convite**: a pessoa abre o link e define a própria senha.
+  O admin cria acessos por **link de convite**: a pessoa abre o link e define a própria senha. Se alguém esquecer a senha, o admin gera um **link de redefinição** em Configurações → Redefinir Senha: a senha antiga para de funcionar na hora e a pessoa define outra pelo link.
 - **Importar e exportar Excel** dos notebooks.
 - **Temas** claro e escuro, com cor de destaque configurável.
 

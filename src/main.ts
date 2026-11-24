@@ -161,6 +161,13 @@ const celularSearchInput = document.getElementById('celular-search-input') as HT
 const roleManagementSection = document.getElementById('role-management-section') as HTMLElement;
 const roleForm              = document.getElementById('role-form')                as HTMLFormElement;
 
+// ─── DOM — Redefinir Senha ─────────────────────────────────────────────────────
+const resetPassSection  = document.getElementById('reset-pass-section')  as HTMLElement;
+const resetPassForm     = document.getElementById('reset-pass-form')     as HTMLFormElement;
+const resetPassResult   = document.getElementById('reset-pass-result')   as HTMLElement;
+const resetPassLink     = document.getElementById('reset-pass-link')     as HTMLInputElement;
+const btnCopyResetPass  = document.getElementById('btn-copy-reset-pass') as HTMLButtonElement;
+
 // ─── HELPERS ───────────────────────────────────────────────────────────────────
 function setLoading(btn: HTMLButtonElement, loading: boolean, label: string) {
   btn.disabled = loading;
@@ -450,8 +457,15 @@ async function checkLogin() {
     setTimeout(() => loadingScreen.remove(), 400); // Remove suavemente
   };
 
-  const inviteToken = new URLSearchParams(window.location.search).get('convite');
+  // Convite (?convite=) e redefinição de senha (?redefinir=) usam a mesma tela e o mesmo token
+  const linkParams = new URLSearchParams(window.location.search);
+  const inviteToken = linkParams.get('convite') || linkParams.get('redefinir');
   if (inviteToken) {
+    if (linkParams.has('redefinir')) {
+      (document.getElementById('accept-invite-title') as HTMLElement).textContent = 'Redefinir senha';
+      (document.getElementById('accept-invite-text') as HTMLElement).textContent = 'Defina uma nova senha para o Portal de Ativos.';
+      (acceptInviteForm.querySelector('button[type=submit]') as HTMLButtonElement).textContent = 'Salvar Nova Senha';
+    }
     inviteOverlay.style.display = 'flex';
     mainApp.style.display = 'none';
     try {
@@ -526,9 +540,11 @@ function applyRolePermissions() {
     resetSystemBtn.closest('.settings-section')?.remove();
     btnShowAddUser.closest('.settings-section')?.remove();
     if (roleManagementSection) roleManagementSection.style.display = 'none';
+    resetPassSection.style.display = 'none';
   } else {
-    // Admin: show role management
+    // Admin: show role management and password reset
     if (roleManagementSection) roleManagementSection.style.display = 'block';
+    resetPassSection.style.display = 'block';
   }
 }
 
@@ -596,22 +612,25 @@ inviteForm.addEventListener('submit', async (e) => {
     setLoading(submitBtn, false, 'Gerar Link');
   }
 });
-btnCopyInvite.addEventListener('click', async () => {
+async function copyLink(input: HTMLInputElement, button: HTMLButtonElement) {
   try {
-    await navigator.clipboard.writeText(inviteLinkInput.value);
+    await navigator.clipboard.writeText(input.value);
   } catch {
     // Clipboard API exige HTTPS/localhost — cai no método antigo em http://IP
-    inviteLinkInput.select();
+    input.select();
     document.execCommand('copy');
   }
-  btnCopyInvite.textContent = 'Copiado!';
-  setTimeout(() => { btnCopyInvite.textContent = 'Copiar'; }, 2000);
-});
+  button.textContent = 'Copiado!';
+  setTimeout(() => { button.textContent = 'Copiar'; }, 2000);
+}
+btnCopyInvite.addEventListener('click', () => copyLink(inviteLinkInput, btnCopyInvite));
 
 acceptInviteForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const submitBtn = acceptInviteForm.querySelector('button[type=submit]') as HTMLButtonElement;
-  const token   = new URLSearchParams(window.location.search).get('convite') || '';
+  const params  = new URLSearchParams(window.location.search);
+  const token   = params.get('convite') || params.get('redefinir') || '';
+  const label   = params.has('redefinir') ? 'Salvar Nova Senha' : 'Criar Acesso';
   const pass    = (document.getElementById('accept-invite-pass') as HTMLInputElement).value;
   const confirm = (document.getElementById('accept-invite-pass-confirm') as HTMLInputElement).value;
   const showError = (text: string) => {
@@ -622,13 +641,13 @@ acceptInviteForm.addEventListener('submit', async (e) => {
 
   if (pass !== confirm) { showError('As senhas não conferem.'); return; }
 
-  setLoading(submitBtn, true, 'Criar Acesso');
+  setLoading(submitBtn, true, label);
   try {
     await auth.acceptInvite(token, pass);
     window.location.replace(window.location.pathname); // tira o ?convite da URL e entra
   } catch (err: any) {
     showError(err.message);
-    setLoading(submitBtn, false, 'Criar Acesso');
+    setLoading(submitBtn, false, label);
   }
 });
 
@@ -651,6 +670,27 @@ if (roleForm) {
     }
   });
 }
+
+// ─── PASSWORD RESET (admin gera link; a pessoa define outra senha) ─────────────
+resetPassForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const submitBtn = resetPassForm.querySelector('button[type=submit]') as HTMLButtonElement;
+  const email = (document.getElementById('reset-pass-email') as HTMLInputElement).value.trim().toLowerCase();
+  if (!confirm(`A senha atual de ${email} vai parar de funcionar agora. Gerar o link de redefinição?`)) return;
+  resetPassResult.style.display = 'none'; // não deixa à mostra o link de outra pessoa se este falhar
+  setLoading(submitBtn, true, 'Gerar Link de Redefinição');
+  try {
+    const token = await auth.resetPassword(email);
+    resetPassLink.value = `${inviteBaseUrl()}?redefinir=${token}`;
+    resetPassResult.style.display = 'block';
+    resetPassLink.select();
+  } catch (err: any) {
+    alert(err.message);
+  } finally {
+    setLoading(submitBtn, false, 'Gerar Link de Redefinição');
+  }
+});
+btnCopyResetPass.addEventListener('click', () => copyLink(resetPassLink, btnCopyResetPass));
 
 // ─── RESET ─────────────────────────────────────────────────────────────────────
 resetSystemBtn.addEventListener('click', () => { passwordModal.style.display = 'flex'; passwordConfirmInput.value = ''; passwordConfirmInput.focus(); });
