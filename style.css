@@ -1088,7 +1088,7 @@ select option {
 .close-btn:hover { background: color-mix(in srgb, var(--text-primary) 8%, transparent); color: var(--text-primary); }
 .history-timeline { max-height: 450px; overflow-y: auto; padding-right: 10px; }
 .modal-actions { display: flex; gap: 1rem; margin-top: 2rem; }
-.modal-actions .btn { flex: 1; justify-content: center; }
+.modal-actions .btn { flex: 1; justify-content: center; padding-inline: 1rem; white-space: nowrap; }
 .modal-actions .btn.is-wide { flex: 2; }
 .btn-block { width: 100%; justify-content: center; }
 .btn-lg { height: 3.5rem; font-size: 1.05rem; font-weight: 700; border-radius: 16px; }
@@ -1126,6 +1126,52 @@ select option {
 .btn-outline-accent { border-color: var(--accent-primary); color: var(--accent-primary); }
 
 .bulk-actions { display: flex; gap: 1rem; }
+
+/* ─── Formulários, login e configurações ──────────────────────────────────────── */
+.form-row { display: flex; gap: 1rem; }
+.form-row > .form-group { flex: 1; }
+.form-row > .form-group.is-wide { flex: 1.3; }
+.form-error, .form-message { margin-top: 1rem; font-size: 0.875rem; }
+.form-error { color: var(--danger); }
+
+.login-title { margin-bottom: 0.5rem; font-size: 2rem; color: var(--text-primary); }
+.login-subtitle { margin-bottom: 2rem; color: var(--text-secondary); }
+.login-box .form-group { text-align: left; }
+
+.field-label {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.segmented { display: flex; gap: 0.75rem; margin-bottom: 1.75rem; }
+.segmented .btn { flex: 1; justify-content: center; }
+
+.reveal-panel { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px dashed var(--glass-border); }
+.result-panel { margin-top: 1rem; }
+.result-panel label { display: block; margin-bottom: 0.5rem; font-size: 0.875rem; color: var(--text-secondary); }
+.copy-row { display: flex; gap: 0.5rem; }
+.copy-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  color: var(--text-primary);
+  font: inherit;
+  outline: none;
+}
+.copy-row input:focus { border-color: var(--accent-primary); }
+.settings-section > .btn-block ~ .btn-block { margin-top: 0.75rem; }
+
+.modal-confirm { max-width: 400px; text-align: center; }
+.modal-confirm h2 { color: var(--danger); }
+.modal-confirm .modal-hint { margin-top: -1rem; }
+.modal-confirm input { text-align: center; font-size: 1.2rem; }
+.btn-danger-solid { background: #dc2626; color: #fff; border: none; }
+.btn-danger-solid:hover { background: #b91c1c; }
 
 /* ─── Selos de status legíveis no modo claro ──────────────────────────────────
    Os tons claros (#4ade80, #fbbf24…) foram pensados para o fundo escuro; no claro
@@ -1194,6 +1240,7 @@ select option {
 [data-accent="mono"] .stat-value { color: var(--text-primary); }
 [data-accent="mono"] .bulk-actions-bar { box-shadow: var(--shadow-md); }
 [data-accent="mono"] .lembrete-item.contrato { border-left-color: var(--text-secondary); }
+[data-accent="mono"] .modal-overlay { background: rgba(0, 0, 0, 0.55); }
 [data-accent="mono"] ::selection { background: var(--accent-primary); color: var(--on-accent); }
 
 /* Sem cor, cada status se distingue pelo preenchimento e pelo traço do contorno. */
