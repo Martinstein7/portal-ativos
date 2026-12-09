@@ -1094,6 +1094,39 @@ select option {
 .btn-lg { height: 3.5rem; font-size: 1.05rem; font-weight: 700; border-radius: 16px; }
 .settings-hint { margin-bottom: 1rem; font-size: 0.875rem; color: var(--text-secondary); }
 
+/* ─── Telas principais: cards, barra de ferramentas e seleção em massa ────────── */
+.stats-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+.stats-grid.cols-8 { grid-template-columns: repeat(8, 1fr); }
+
+/* Tons dos números dos cards: claros no escuro, escurecidos no claro */
+:root {
+  --tone-contract: #5eead4;
+  --tone-training: #60a5fa;
+  --tone-broken: #a5b4fc;
+  --tone-lost: #f87171;
+}
+[data-theme="light"] {
+  --tone-contract: #0f766e;
+  --tone-training: #1d4ed8;
+  --tone-broken: #4338ca;
+  --tone-lost: #b91c1c;
+}
+.stat-value.tone-success  { color: var(--success); }
+.stat-value.tone-warning  { color: var(--warning); }
+.stat-value.tone-contract { color: var(--tone-contract); }
+.stat-value.tone-training { color: var(--tone-training); }
+.stat-value.tone-broken   { color: var(--tone-broken); }
+.stat-value.tone-lost     { color: var(--tone-lost); }
+.stat-value.tone-accent   { color: var(--accent-primary); }
+
+.filter-section.toolbar { gap: 1rem; }
+.contract-summary + .filter-section.toolbar { margin-top: 1rem; }
+.toolbar .btn { height: 3.5rem; padding: 0 1.5rem; border-radius: 16px; white-space: nowrap; }
+.toolbar .search-bar { flex: 1; min-width: 160px; height: 3.5rem; margin-bottom: 0; }
+.btn-outline-accent { border-color: var(--accent-primary); color: var(--accent-primary); }
+
+.bulk-actions { display: flex; gap: 1rem; }
+
 /* ─── Selos de status legíveis no modo claro ──────────────────────────────────
    Os tons claros (#4ade80, #fbbf24…) foram pensados para o fundo escuro; no claro
    eles ficavam abaixo de 2:1. Aqui o texto desce para o tom 700 da mesma cor. */

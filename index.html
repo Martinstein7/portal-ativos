@@ -112,56 +112,56 @@
       <main class="app-main">
 
       <div id="notebooks-view" class="view-panel">
-        <div class="stats-grid" style="grid-template-columns: repeat(8, 1fr);">
+        <div class="stats-grid cols-8">
           <div class="stat-card active" data-status="all">
             <span class="stat-label">Total de Máquinas Ativas</span>
             <span class="stat-value" id="total-count">0</span>
           </div>
           <div class="stat-card" data-status="contract" title="Notebooks ativos com contrato Locadora (devolvidos não contam)">
             <span class="stat-label">No Contrato</span>
-            <span class="stat-value" id="contract-count" style="color: #5eead4;">0</span>
+            <span class="stat-value tone-contract" id="contract-count">0</span>
             <span class="stat-sub" id="contract-value"></span>
           </div>
           <div class="stat-card" data-status="stock">
             <span class="stat-label">No Estoque</span>
-            <span class="stat-value" id="stock-count" style="color: var(--success);">0</span>
+            <span class="stat-value tone-success" id="stock-count">0</span>
           </div>
           <div class="stat-card" data-status="use">
             <span class="stat-label">Em Uso</span>
-            <span class="stat-value" id="use-count" style="color: var(--warning);">0</span>
+            <span class="stat-value tone-warning" id="use-count">0</span>
           </div>
           <div class="stat-card" data-status="training">
             <span class="stat-label">Treinamento</span>
-            <span class="stat-value" id="training-count" style="color: #60a5fa;">0</span>
+            <span class="stat-value tone-training" id="training-count">0</span>
           </div>
           <div class="stat-card" data-status="broken">
             <span class="stat-label">Com Defeito</span>
-            <span class="stat-value" id="broken-count" style="color: #a5b4fc;">0</span>
+            <span class="stat-value tone-broken" id="broken-count">0</span>
           </div>
           <div class="stat-card" data-status="reverse">
             <span class="stat-label">Reversas</span>
-            <span class="stat-value" id="reverse-count" style="color: var(--accent-primary);">0</span>
+            <span class="stat-value tone-accent" id="reverse-count">0</span>
           </div>
           <div class="stat-card" data-status="lost">
             <span class="stat-label">Perdidas / Sinistro</span>
-            <span class="stat-value" id="lost-count" style="color: #f87171;">0</span>
+            <span class="stat-value tone-lost" id="lost-count">0</span>
           </div>
         </div>
 
         <!-- Bulk Action Bar -->
         <div id="bulk-bar" class="bulk-actions-bar" style="display: none;">
           <span id="selected-count">0 selecionados</span>
-          <div style="display: flex; gap: 1rem;">
+          <div class="bulk-actions">
             <button class="btn btn-primary" id="bulk-return">Devolver em Massa</button>
 
             <button class="btn" id="bulk-cancel">Cancelar</button>
           </div>
         </div>
 
-        <div class="filter-section" style="display: flex; gap: 1rem; align-items: center; margin-top: 1.5rem;">
-          <button class="btn btn-primary" id="add-btn" style="white-space: nowrap; height: 3.5rem; padding: 0 1.5rem; border-radius: 16px;">Adicionar Ativo</button>
-          <button class="btn" id="reverse-btn" style="white-space: nowrap; height: 3.5rem; padding: 0 1.5rem; border-radius: 16px; border: 1px solid var(--accent-primary); color: var(--accent-primary);">Nova Reversa</button>
-          <input type="text" class="search-bar" id="search-input" placeholder="Pesquisar por série ou usuário..." style="margin-bottom: 0; flex: 1; height: 3.5rem;" />
+        <div class="filter-section toolbar">
+          <button class="btn btn-primary" id="add-btn">Adicionar Ativo</button>
+          <button class="btn btn-outline-accent" id="reverse-btn">Nova Reversa</button>
+          <input type="text" class="search-bar" id="search-input" placeholder="Pesquisar por série ou usuário..." />
           <select class="contract-filter" id="notebook-fim-filter" title="Filtrar pelo fim do contrato"></select>
         </div>
 
@@ -195,33 +195,33 @@
 
       <!-- ─── Celulares (estrutura visual — aguardando base de dados) ─── -->
       <div id="celulares-view" class="view-panel" style="display: none;">
-        <div class="stats-grid" style="grid-template-columns: repeat(5, 1fr);">
+        <div class="stats-grid cols-5">
           <div class="stat-card celular-stat-card active" data-status="all">
             <span class="stat-label">Total de Celulares</span>
             <span class="stat-value" id="celular-total-count">0</span>
           </div>
           <div class="stat-card celular-stat-card" data-status="ativo">
             <span class="stat-label">Ativos</span>
-            <span class="stat-value" id="celular-ativos-count" style="color: var(--warning);">0</span>
+            <span class="stat-value tone-warning" id="celular-ativos-count">0</span>
           </div>
           <div class="stat-card celular-stat-card" data-status="contrato" title="Celulares com contrato Locadora (devolvidos não contam)">
             <span class="stat-label">No Contrato</span>
-            <span class="stat-value" id="celular-contrato-count" style="color: #5eead4;">0</span>
+            <span class="stat-value tone-contract" id="celular-contrato-count">0</span>
             <span class="stat-sub" id="celular-contrato-value"></span>
           </div>
           <div class="stat-card celular-stat-card" data-status="defeito">
             <span class="stat-label">Com Defeito</span>
-            <span class="stat-value" id="celular-defeito-count" style="color: #a5b4fc;">0</span>
+            <span class="stat-value tone-broken" id="celular-defeito-count">0</span>
           </div>
           <div class="stat-card celular-stat-card" data-status="perdido">
             <span class="stat-label">Perdidos</span>
-            <span class="stat-value" id="celular-perdidos-count" style="color: #f87171;">0</span>
+            <span class="stat-value tone-lost" id="celular-perdidos-count">0</span>
           </div>
         </div>
 
-        <div class="filter-section" id="celulares-toolbar" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 1.5rem;">
-          <button class="btn btn-primary" id="add-celular-btn" style="white-space: nowrap; height: 3.5rem; padding: 0 1.5rem; border-radius: 16px;">Adicionar Celular</button>
-          <input type="text" class="search-bar" id="celular-search-input" placeholder="Pesquisar por usuário, nº de série ou modelo..." style="margin-bottom: 0; flex: 1; height: 3.5rem;" />
+        <div class="filter-section toolbar" id="celulares-toolbar">
+          <button class="btn btn-primary" id="add-celular-btn">Adicionar Celular</button>
+          <input type="text" class="search-bar" id="celular-search-input" placeholder="Pesquisar por usuário, nº de série ou modelo..." />
           <select class="contract-filter" id="celular-fim-filter" title="Filtrar pelo fim do contrato"></select>
         </div>
 
@@ -251,32 +251,32 @@
 
       <!-- ─── Monitores ──────────────────────────────────────────────────────────────── -->
       <div id="monitores-view" class="view-panel" style="display: none;">
-        <div class="stats-grid" style="grid-template-columns: repeat(5, 1fr);">
+        <div class="stats-grid cols-5">
           <div class="stat-card monitor-stat-card active" data-status="all">
             <span class="stat-label">Total de Monitores</span>
             <span class="stat-value" id="monitor-total-count">0</span>
           </div>
           <div class="stat-card monitor-stat-card" data-status="ativo">
             <span class="stat-label">Ativos</span>
-            <span class="stat-value" id="monitor-ativos-count" style="color: var(--warning);">0</span>
+            <span class="stat-value tone-warning" id="monitor-ativos-count">0</span>
           </div>
           <div class="stat-card monitor-stat-card" data-status="estoque">
             <span class="stat-label">Estoque</span>
-            <span class="stat-value" id="monitor-estoque-count" style="color: var(--success);">0</span>
+            <span class="stat-value tone-success" id="monitor-estoque-count">0</span>
           </div>
           <div class="stat-card monitor-stat-card" data-status="defeito">
             <span class="stat-label">Defeito / Manutenção</span>
-            <span class="stat-value" id="monitor-defeito-count" style="color: #a5b4fc;">0</span>
+            <span class="stat-value tone-broken" id="monitor-defeito-count">0</span>
           </div>
           <div class="stat-card monitor-stat-card" data-status="perdido">
             <span class="stat-label">Perdidos</span>
-            <span class="stat-value" id="monitor-perdidos-count" style="color: #f87171;">0</span>
+            <span class="stat-value tone-lost" id="monitor-perdidos-count">0</span>
           </div>
         </div>
 
-        <div class="filter-section" id="monitores-toolbar" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 1.5rem;">
-          <button class="btn btn-primary" id="add-monitor-btn" style="white-space: nowrap; height: 3.5rem; padding: 0 1.5rem; border-radius: 16px;">Adicionar Monitor</button>
-          <input type="text" class="search-bar" id="monitor-search-input" placeholder="Pesquisar por série, modelo ou usuário..." style="margin-bottom: 0; flex: 1; height: 3.5rem;" />
+        <div class="filter-section toolbar" id="monitores-toolbar">
+          <button class="btn btn-primary" id="add-monitor-btn">Adicionar Monitor</button>
+          <input type="text" class="search-bar" id="monitor-search-input" placeholder="Pesquisar por série, modelo ou usuário..." />
           <select class="contract-filter" id="monitor-fim-filter" title="Filtrar pelo fim do contrato"></select>
         </div>
 
@@ -307,8 +307,8 @@
       <!-- ─── Devolvidos (notebooks e celulares que voltaram para a Locadora) ─── -->
       <div id="devolvidos-view" class="view-panel" style="display: none;">
         <p class="contract-summary" id="devolvidos-summary"></p>
-        <div class="filter-section" style="display: flex; gap: 1rem; align-items: center; margin-top: 1rem;">
-          <input type="text" class="search-bar" id="devolvidos-search-input" placeholder="Pesquisar por série, modelo ou observação..." style="margin-bottom: 0; flex: 1; height: 3.5rem;" />
+        <div class="filter-section toolbar">
+          <input type="text" class="search-bar" id="devolvidos-search-input" placeholder="Pesquisar por série, modelo ou observação..." />
         </div>
         <div class="table-container">
           <table id="devolvidos-table">
@@ -330,8 +330,8 @@
 
       <!-- ─── Lembretes (agendamentos + fins de contrato) ─────────────────────── -->
       <div id="lembretes-view" class="view-panel" style="display: none;">
-        <div class="filter-section" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-          <button class="btn btn-primary" id="novo-lembrete-btn" style="white-space: nowrap; height: 3.5rem; padding: 0 1.5rem; border-radius: 16px;">Novo lembrete</button>
+        <div class="filter-section toolbar">
+          <button class="btn btn-primary" id="novo-lembrete-btn">Novo lembrete</button>
           <label class="lembretes-toggle"><input type="checkbox" id="lembretes-concluidos" /> Mostrar concluídos</label>
         </div>
         <div id="lembretes-lista"></div>
@@ -339,9 +339,9 @@
 
       <!-- ─── Relatório (tabela "protocolo": tudo o que aconteceu, automático e manual) ─ -->
       <div id="protocolo-view" class="view-panel" style="display: none;">
-        <div class="filter-section" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-          <button class="btn btn-primary" id="novo-registro-btn" style="white-space: nowrap; height: 3.5rem; padding: 0 1.5rem; border-radius: 16px;">Novo registro</button>
-          <input type="text" class="search-bar" id="protocolo-busca" placeholder="Pesquisar por série, pessoa ou descrição..." style="margin-bottom: 0; flex: 1; min-width: 160px; height: 3.5rem;" />
+        <div class="filter-section toolbar">
+          <button class="btn btn-primary" id="novo-registro-btn">Novo registro</button>
+          <input type="text" class="search-bar" id="protocolo-busca" placeholder="Pesquisar por série, pessoa ou descrição..." />
           <select class="contract-filter" id="protocolo-tipo" title="Filtrar pelo tipo de registro">
             <option value="">Todos os registros</option>
             <option value="equipamentos">Alterações automáticas</option>
