@@ -1101,6 +1101,11 @@ function renderTable() {
   bulkBar.style.display = selectedIds.size > 0 ? 'flex' : 'none';
   selectedCountText.textContent = `${selectedIds.size} selecionados`;
 
+  emptyMessage.style.display = filteredInventory.length === 0 ? 'block' : 'none';
+  emptyMessage.textContent = inventory.length === 0
+    ? 'Nenhum notebook encontrado. Carregue um arquivo Excel para começar.'
+    : 'Nenhum notebook encontrado para esse filtro.';
+
   filteredInventory.forEach(item => {
     const isBroken    = item.user.toLowerCase().includes('quebrad');
     const isDevolvida = !isBroken && item.user.toLowerCase().includes('devolvid');
@@ -1147,8 +1152,7 @@ function renderTable() {
     // Split User and Area
     const tdUser     = document.createElement('td'); tdUser.className = 'col-wide';
     const tdArea     = document.createElement('td'); tdArea.className = 'col-wide';
-    
-    let userDisplay = item.user;
+
     if (isReverse) {
       const name = item.user.replace(/REVERSA:\s*/i, '');
       // textContent, não innerHTML: o nome vem do banco e não pode virar HTML
