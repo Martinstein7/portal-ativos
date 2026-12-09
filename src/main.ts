@@ -1180,7 +1180,7 @@ function renderTable() {
       quickDone.className = 'btn';
       quickDone.style.padding = '0.4rem 0.8rem';
       quickDone.style.background = 'var(--accent-primary)';
-      quickDone.style.color = 'white';
+      quickDone.style.color = 'var(--on-accent)';
       quickDone.style.fontSize = '0.75rem';
       quickDone.style.borderRadius = '8px';
       quickDone.textContent = 'Concluir';
