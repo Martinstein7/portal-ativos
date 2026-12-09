@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite --host",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "apps-script:build": "tsc && tsc -p apps-script && node scripts/gerar-apps-script.mjs",
+    "apps-script:enviar": "npm run apps-script:build && cd apps-script && npx @google/clasp push --force"
   },
   "devDependencies": {
     "@types/google-apps-script": "^2.0.18",

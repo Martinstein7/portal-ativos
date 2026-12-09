@@ -37,3 +37,8 @@ backups/
 *.njsproj
 *.sln
 *.sw?
+
+# Apps Script: o build leva os nomes do .env (não vai para o git); .clasp.json liga a pasta ao projeto da empresa
+apps-script/build/
+apps-script/.tmp/
+apps-script/.clasp.json
