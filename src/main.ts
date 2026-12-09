@@ -3,6 +3,7 @@ import type { Notebook } from './excel';
 import { db } from './services/database';
 import { auth } from './services/auth';
 import type { UserRole } from './services/auth';
+import { MODO_GOOGLE } from './services/api';
 import { fetchCelulares, saveCelulares } from './services/celulares';
 import type { Celular } from './services/celulares';
 import { fetchMonitores, saveMonitores } from './services/monitores';
@@ -507,16 +508,35 @@ async function checkLogin() {
     loadCelulares();
     loadMonitores();
     protocoloUi.carregar();
-  } catch (err) {
+  } catch (err: any) {
     console.error('Erro ao verificar login:', err);
     loginOverlay.style.display = 'flex';
     mainApp.style.display = 'none';
+    // Conta Google sem acesso: não há senha a digitar, só o motivo e o que fazer
+    if (MODO_GOOGLE) {
+      loginForm.style.display = 'none';
+      (loginOverlay.querySelector('.login-subtitle') as HTMLElement).textContent = err.message;
+    }
   } finally {
     hideLoadingScreen();
   }
 }
 
+/** No Apps Script o login é a conta Google: senhas, convites e "Sair" não existem. */
+function hideLocalLoginControls() {
+  [btnChangePass, logoutBtn, btnShowInvite, inviteFormContainer, resetPassSection].forEach(el => el.remove());
+  const passInput = document.getElementById('new-user-pass') as HTMLInputElement;
+  passInput.required = false;
+  passInput.closest('.form-group')?.remove();
+  btnShowAddUser.textContent = 'Dar Acesso a um Colega';
+  (btnShowAddUser.previousElementSibling as HTMLElement).textContent =
+    'A pessoa entra com a conta Google da empresa, sem senha. Informe o e-mail e o nível de acesso.';
+  (addUserForm.querySelector('button[type=submit]') as HTMLButtonElement).textContent = 'Dar Acesso';
+}
+
 function applyRolePermissions() {
+  if (MODO_GOOGLE) hideLocalLoginControls();
+
   // Show user email and role indicator in header
   const userDisplay = document.getElementById('user-display') as HTMLElement;
   if (userDisplay) {
@@ -572,16 +592,17 @@ addUserForm.addEventListener('submit', async (e) => {
   const email    = (document.getElementById('new-user-email') as HTMLInputElement).value.trim();
   const password = (document.getElementById('new-user-pass')  as HTMLInputElement).value;
   const role     = (document.getElementById('new-user-role')  as HTMLSelectElement).value as UserRole;
-  setLoading(submitBtn, true, 'Gerar Acesso');
+  const label    = submitBtn.textContent?.trim() || 'Gerar Acesso';
+  setLoading(submitBtn, true, label);
   try {
     await auth.createUser(email, password, role);
-    setLoading(submitBtn, false, 'Gerar Acesso');
+    setLoading(submitBtn, false, label);
     alert(`Acesso criado com permissão: ${role}`);
     addUserForm.reset();
     addUserFormContainer.style.display = 'none';
   } catch (err: any) {
     alert(err.message);
-    setLoading(submitBtn, false, 'Gerar Acesso');
+    setLoading(submitBtn, false, label);
   }
 });
 

@@ -1,4 +1,4 @@
-import { apiFetch, session } from './api';
+import { apiFetch, session, MODO_GOOGLE } from './api';
 
 export type UserRole = 'viewer' | 'editor' | 'admin';
 
@@ -13,6 +13,8 @@ interface LoginResponse extends SessionUser {
 
 export const auth = {
   async getSession(): Promise<SessionUser | null> {
+    // Conta Google: não há token; se o e-mail não tiver acesso, o erro explica o motivo
+    if (MODO_GOOGLE) return apiFetch<SessionUser>('/api/auth/me');
     if (!session.get()) return null;
     try {
       return await apiFetch<SessionUser>('/api/auth/me');
