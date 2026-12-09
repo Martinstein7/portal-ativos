@@ -14,5 +14,5 @@ const env: Env =
 export const EMPRESA: string = env.VITE_EMPRESA || 'Empresa';
 export const LOCADORA: string = env.VITE_LOCADORA || 'Locadora';
 
-/** Versão do nome para identificadores: maiúsculas, sem espaços (ex.: "Locadora" → "LOCADORA"). */
+/** Versão do nome para identificadores: maiúsculas, sem espaços (ex.: "Minha Locadora" → "MINHALOCADORA"). */
 export const sigla = (nome: string) => nome.toUpperCase().replace(/\s+/g, '');

@@ -19,6 +19,7 @@ process.loadEnvFile(path.join(ROOT, '.env'));
 const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
 const AUTOR = 'sistema (preenchimento do inicio do contrato)'; // cabeçalho HTTP: sem acento
 
+// Números e datas de exemplo: os reais ficam no catálogo de contratos, fora do git.
 const ASSINATURA = {
   'LC20230101M-00001': '2023-01-02',
   'LC20230101M-00002': '2023-01-02',
