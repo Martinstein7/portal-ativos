@@ -474,7 +474,7 @@ async function checkLogin() {
       (document.getElementById('accept-invite-email') as HTMLInputElement).value = await auth.getInviteEmail(inviteToken);
     } catch (err: any) {
       acceptInviteMsg.textContent = err.message;
-      acceptInviteMsg.style.color = '#ef4444';
+      acceptInviteMsg.classList.add('form-error');
       acceptInviteMsg.style.display = 'block';
       (acceptInviteForm.querySelector('button[type=submit]') as HTMLButtonElement).disabled = true;
     }
@@ -526,8 +526,7 @@ function applyRolePermissions() {
   if (roleLabel) {
     const roleMap = { viewer: 'Visualizador', editor: 'Editor', admin: 'Admin' };
     roleLabel.textContent = roleMap[currentUserRole];
-    roleLabel.style.color = currentUserRole === 'admin' ? '#FFB73F'
-      : currentUserRole === 'editor' ? '#132E88' : '#6b7280';
+    roleLabel.className = `role-${currentUserRole}`;
   }
 
   // Control visibility of action buttons based on role
@@ -637,7 +636,7 @@ acceptInviteForm.addEventListener('submit', async (e) => {
   const confirm = (document.getElementById('accept-invite-pass-confirm') as HTMLInputElement).value;
   const showError = (text: string) => {
     acceptInviteMsg.textContent = text;
-    acceptInviteMsg.style.color = '#ef4444';
+    acceptInviteMsg.classList.add('form-error');
     acceptInviteMsg.style.display = 'block';
   };
 
@@ -1122,9 +1121,9 @@ function renderTable() {
     else if (isInStock)   { statusClass = 'status-in-stock'; statusText = 'Estoque'; }
 
     const tr = document.createElement('tr');
-    if (isReverse) tr.style.background = 'rgba(var(--accent-rgb), 0.05)';
-    else tr.style.background = selectedIds.has(item.id) ? 'rgba(255, 183, 63, 0.1)' : '';
-    tr.style.cursor = 'pointer';
+    tr.className = 'row-clickable';
+    if (isReverse) tr.classList.add('row-reverse');
+    else if (selectedIds.has(item.id)) tr.classList.add('row-selected');
     tr.addEventListener('click', (e) => {
       const target = e.target as HTMLElement;
       if (target.closest('.row-select') || target.closest('.actions-wrapper')) return;
@@ -1152,7 +1151,11 @@ function renderTable() {
     let userDisplay = item.user;
     if (isReverse) {
       const name = item.user.replace(/REVERSA:\s*/i, '');
-      tdUser.innerHTML = `<span style="color: var(--accent-primary); font-weight: 600;">${name}</span>`;
+      // textContent, não innerHTML: o nome vem do banco e não pode virar HTML
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'reverse-user';
+      nameSpan.textContent = name;
+      tdUser.appendChild(nameSpan);
     } else {
       const match = item.user.match(/^(.*?)\s*\((.*?)\)$/);
       if (match) {
@@ -1177,12 +1180,7 @@ function renderTable() {
     if (currentFilter === 'reverse') {
       tr.append(tdCheck, tdSerial, tdUser, tdReturn, tdStatus, tdActions);
       const quickDone = document.createElement('button');
-      quickDone.className = 'btn';
-      quickDone.style.padding = '0.4rem 0.8rem';
-      quickDone.style.background = 'var(--accent-primary)';
-      quickDone.style.color = 'var(--on-accent)';
-      quickDone.style.fontSize = '0.75rem';
-      quickDone.style.borderRadius = '8px';
+      quickDone.className = 'btn btn-primary btn-sm';
       quickDone.textContent = 'Concluir';
       quickDone.onclick = (e) => { e.stopPropagation(); completeReverse(item.id); };
       tdActions.appendChild(quickDone);

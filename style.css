@@ -1173,6 +1173,16 @@ select option {
 .btn-danger-solid { background: #dc2626; color: #fff; border: none; }
 .btn-danger-solid:hover { background: #b91c1c; }
 
+/* ─── Estados aplicados pelo JavaScript ───────────────────────────────────────── */
+.role-admin  { color: var(--warning); }
+.role-editor { color: var(--tone-training); }
+.role-viewer { color: var(--text-secondary); }
+tr.row-clickable { cursor: pointer; }
+tr.row-reverse   { background: rgba(var(--accent-rgb), 0.05); }
+tr.row-selected  { background: color-mix(in srgb, var(--warning) 12%, transparent); }
+.reverse-user { color: var(--accent-primary); font-weight: 600; }
+.btn-sm { padding: 0.4rem 0.8rem; font-size: 0.75rem; border-radius: 8px; }
+
 /* ─── Selos de status legíveis no modo claro ──────────────────────────────────
    Os tons claros (#4ade80, #fbbf24…) foram pensados para o fundo escuro; no claro
    eles ficavam abaixo de 2:1. Aqui o texto desce para o tom 700 da mesma cor. */
