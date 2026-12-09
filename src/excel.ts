@@ -1,4 +1,5 @@
 import ExcelJS from 'exceljs';
+import { EMPRESA } from './marca';
 import { formatFim, formatInicio, type ContractFields } from './contratos';
 import type { Celular } from './services/celulares';
 import type { Monitor } from './services/monitores';
@@ -99,7 +100,7 @@ const STATUS_COLORS: Record<string, string> = {
 /** Monta a planilha (cabeçalho, situação colorida, linhas alternadas) e baixa o arquivo. */
 async function downloadSheet(sheetName: string, filePrefix: string, columns: ExportColumn[], rows: Record<string, unknown>[]) {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'Gestão de Ativos';
+  workbook.creator = `${EMPRESA} · Gestão de Ativos`;
   workbook.created = new Date();
 
   const sheet = workbook.addWorksheet(sheetName, {
@@ -155,7 +156,7 @@ async function downloadSheet(sheetName: string, filePrefix: string, columns: Exp
 const bySerial = (a: string, b: string) => a.localeCompare(b, 'pt-BR', { numeric: true });
 
 export async function exportToExcel(data: Notebook[]) {
-  await downloadSheet('Inventário', 'EMPRESA_Ativos', [
+  await downloadSheet('Inventário', `${EMPRESA}_Ativos`, [
     { header: 'Nº de Série',       key: 'serial',        width: 20 },
     { header: 'Modelo',             key: 'model',         width: 25 },
     { header: 'Usuário / Status',   key: 'user',          width: 25 },
@@ -191,7 +192,7 @@ const CELULAR_STATUS_TEXT: Record<Celular['status'], string> = {
 };
 
 export async function exportCelulares(data: Celular[]) {
-  await downloadSheet('Celulares', 'EMPRESA_Celulares', [
+  await downloadSheet('Celulares', `${EMPRESA}_Celulares`, [
     { header: 'IMEI / Nº de Série', key: 'imei',          width: 24 },
     { header: 'Modelo',             key: 'model',         width: 40 },
     { header: 'Usuário',            key: 'user',          width: 32 },
@@ -213,7 +214,7 @@ const MONITOR_STATUS_TEXT: Record<Monitor['status'], string> = {
 };
 
 export async function exportMonitores(data: Monitor[]) {
-  await downloadSheet('Monitores', 'EMPRESA_Monitores', [
+  await downloadSheet('Monitores', `${EMPRESA}_Monitores`, [
     { header: 'Nº de Série',        key: 'serial',        width: 24 },
     { header: 'Modelo',             key: 'model',         width: 50 },
     { header: 'Usuário',            key: 'user',          width: 32 },
@@ -232,7 +233,7 @@ export async function exportMonitores(data: Monitor[]) {
 
 /** Relatório (tabela "protocolo"): uma linha por registro, na ordem e com os filtros da tela. */
 export async function exportProtocolo(data: { quando: string, autor: string, tipo: string, equipamento: string, serie: string, resumo: string, detalhes: string }[]) {
-  await downloadSheet('Relatório', 'EMPRESA_Relatorio', [
+  await downloadSheet('Relatório', `${EMPRESA}_Relatorio`, [
     { header: 'Quando',             key: 'quando',        width: 18 },
     { header: 'Equipamento',        key: 'equipamento',   width: 13 },
     { header: 'Nº de Série',        key: 'serie',         width: 20 },

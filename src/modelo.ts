@@ -1,5 +1,5 @@
 // ─── Nome curto de modelo para as tabelas ───────────────────────────────────────
-// A planilha guarda o nome completo da Locadora (ex.: "NOTEBOOK LENOVO THINKBOOK 14
+// A planilha guarda o nome completo da locadora (ex.: "NOTEBOOK LENOVO THINKBOOK 14
 // CORE I5 SSD 256GB 16GB RAM"); na tela mostramos só o essencial ("ThinkBook 14 i5").
 // Nomes que não reconhecemos voltam como estão.
 

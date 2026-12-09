@@ -1,4 +1,6 @@
-// ─── Contratos de locação a locadora ──────────────────────────────────────
+// ─── Contratos de locação com a locadora ──────────────────────────────────────────
+import { LOCADORA, sigla } from './marca';
+
 // Só a lógica fica no código. Números das propostas, preços e números de série são
 // confidenciais: ficam em "data/contratos.json" (fora do git) e são carregados pelo
 // servidor na subida e pelo navegador depois do login (GET /api/contratos/catalogo).
@@ -12,7 +14,7 @@ export interface ContractFields {
 }
 
 export const FORA_DO_CONTRATO = 'fora';
-export const CONTRATO_ESTIMADO = 'LOCADORA-ESTIMADO';
+export const CONTRATO_ESTIMADO = `${sigla(LOCADORA)}-ESTIMADO`;
 
 export interface ContractInfo {
   id: string;
@@ -29,9 +31,9 @@ export interface CatalogoContratos {
   anexo?: { contrato: string; fim: string; precos: Record<string, number>; seriais: Record<string, string[]> };
 }
 
-// Locados pela Locadora, mas sem proposta localizada: valor pelo modelo equivalente
+// Locados pela locadora, mas sem proposta localizada: valor pelo modelo equivalente
 // nos contratos do catálogo e fim = instalação + 36 meses
-const ESTIMADO: ContractInfo = { id: CONTRATO_ESTIMADO, label: 'Locadora · proposta não localizada (valor e fim estimados)', fim: '' };
+const ESTIMADO: ContractInfo = { id: CONTRATO_ESTIMADO, label: `${LOCADORA} · proposta não localizada (valor e fim estimados)`, fim: '' };
 
 /** Lista viva: é preenchida por loadCatalogo() (mantém a mesma referência). */
 export const CONTRATOS: ContractInfo[] = [ESTIMADO];

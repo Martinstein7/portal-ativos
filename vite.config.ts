@@ -23,8 +23,15 @@ function getLanHost(): string {
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   if (command === 'serve') connectSupabase(env); // o build só gera o front-end e não usa o banco
+  // Nomes do .env no index.html (%EMPRESA%, %LOCADORA%); no TypeScript eles vêm de src/marca.ts
+  const marca = { EMPRESA: env.VITE_EMPRESA || 'Empresa', LOCADORA: env.VITE_LOCADORA || 'Locadora' };
   return {
     plugins: [
+      {
+        name: 'marca-no-html',
+        transformIndexHtml: (html: string) =>
+          html.replace(/%(EMPRESA|LOCADORA)%/g, (_, nome: keyof typeof marca) => marca[nome]),
+      },
       authApiPlugin({ bootstrapAdmin: env.ADMIN_EMAIL }),
       catalogoApiPlugin(),
       notebooksApiPlugin(),

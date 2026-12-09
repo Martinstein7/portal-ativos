@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>EMPRESA | Gestão de Ativos</title>
+    <title>%EMPRESA% | Gestão de Ativos</title>
     <link rel="stylesheet" href="./style.css" />
     <script>
       (function () {
@@ -30,7 +30,7 @@
     <!-- Login Overlay -->
     <div id="login-overlay" class="login-screen" style="display: none;">
       <div class="login-box">
-        <h1 class="login-title">Portal de Ativos</h1>
+        <h1 class="login-title">Portal %EMPRESA%</h1>
         <p class="login-subtitle">Entre com seu e-mail corporativo</p>
         <form id="login-form">
           <div class="form-group">
@@ -51,7 +51,7 @@
     <div id="invite-overlay" class="login-screen" style="display: none;">
       <div class="login-box">
         <h1 id="accept-invite-title" class="login-title">Criar seu acesso</h1>
-        <p id="accept-invite-text" class="login-subtitle">Você foi convidado para o Portal de Ativos. Defina sua senha.</p>
+        <p id="accept-invite-text" class="login-subtitle">Você foi convidado para o Portal %EMPRESA%. Defina sua senha.</p>
         <form id="accept-invite-form">
           <div class="form-group">
             <label>E-mail</label>
@@ -75,7 +75,7 @@
       <!-- ─── Barra lateral: marca, usuário, navegação e opções ─────────────────── -->
       <aside class="sidebar">
         <div class="sidebar-brand">
-          <h1 id="company-display-name">EMPRESA</h1>
+          <h1 id="company-display-name">%EMPRESA%</h1>
           <p class="sidebar-user"><span id="user-display"></span><span id="role-label"></span></p>
         </div>
 
@@ -117,7 +117,7 @@
             <span class="stat-label">Total de Máquinas Ativas</span>
             <span class="stat-value" id="total-count">0</span>
           </div>
-          <div class="stat-card" data-status="contract" title="Notebooks ativos com contrato Locadora (devolvidos não contam)">
+          <div class="stat-card" data-status="contract" title="Notebooks ativos com contrato %LOCADORA% (devolvidos não contam)">
             <span class="stat-label">No Contrato</span>
             <span class="stat-value tone-contract" id="contract-count">0</span>
             <span class="stat-sub" id="contract-value"></span>
@@ -204,7 +204,7 @@
             <span class="stat-label">Ativos</span>
             <span class="stat-value tone-warning" id="celular-ativos-count">0</span>
           </div>
-          <div class="stat-card celular-stat-card" data-status="contrato" title="Celulares com contrato Locadora (devolvidos não contam)">
+          <div class="stat-card celular-stat-card" data-status="contrato" title="Celulares com contrato %LOCADORA% (devolvidos não contam)">
             <span class="stat-label">No Contrato</span>
             <span class="stat-value tone-contract" id="celular-contrato-count">0</span>
             <span class="stat-sub" id="celular-contrato-value"></span>
@@ -304,7 +304,7 @@
         </div>
       </div>
 
-      <!-- ─── Devolvidos (notebooks e celulares que voltaram para a Locadora) ─── -->
+      <!-- ─── Devolvidos (notebooks e celulares que voltaram para a locadora) ─── -->
       <div id="devolvidos-view" class="view-panel" style="display: none;">
         <p class="contract-summary" id="devolvidos-summary"></p>
         <div class="filter-section toolbar">
@@ -598,7 +598,7 @@
           </div>
           <div class="form-group">
             <label>O que aconteceu</label>
-            <textarea id="registro-descricao" name="descricao" rows="4" required maxlength="2000" placeholder="Ex: Notebook enviado para a Locadora para troca de bateria"></textarea>
+            <textarea id="registro-descricao" name="descricao" rows="4" required maxlength="2000" placeholder="Ex: Notebook enviado para a locadora para troca de bateria"></textarea>
           </div>
           <div class="modal-actions">
             <button type="submit" class="btn btn-primary">Salvar</button>

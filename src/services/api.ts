@@ -1,5 +1,7 @@
 // Cliente das APIs locais (servidor do Vite). Envia o token de sessão em toda chamada.
-const TOKEN_KEY = 'empresa-session';
+import { EMPRESA } from '../marca';
+
+const TOKEN_KEY = `${EMPRESA.toLowerCase()}-session`;
 
 export const session = {
   get(): string | null {

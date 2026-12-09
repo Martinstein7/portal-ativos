@@ -5,6 +5,7 @@
 // vencem em breve.
 import { protocoloApi, lembretesApi, type RegistroProtocolo, type Lembrete, type Equipamento } from './services/protocolo';
 import { fimStatus, formatFim, formatValor, findContract, CONTRATO_ESTIMADO } from './contratos';
+import { LOCADORA } from './marca';
 import { exportProtocolo } from './excel';
 
 /** Resumo de um equipamento, para sugerir séries e calcular os fins de contrato. */
@@ -66,7 +67,7 @@ const RESUMO_MAXIMO = 120;
 
 // Textos do histórico importado que viram uma frase fixa
 const RESUMOS_DO_HISTORICO: [RegExp, string][] = [
-  [/^Contrato atualizado pelo relatório Locadora:[\s\S]*/, 'Contrato atualizado pelo relatório Locadora'],
+  [/^Contrato atualizado pelo relatório (\S+):[\s\S]*/, 'Contrato atualizado pelo relatório $1'],
   [/^Importado do sistema de locação — Pedido (\d+)[\s\S]*/, 'Importado do sistema de locação (pedido $1)'],
   [/^Restaurado do relatório exportado[\s\S]*/, 'Restaurado do relatório exportado'],
   [/^Constava no controle antigo \(Controle_2026\.xlsx\) como (.+?)(?: \(Último usuário: .+\))? e não está no inventário atual do portal$/, 'Fora do portal: constava como $1 no controle antigo'],
@@ -289,7 +290,7 @@ export function initProtocolo(ctx: Contexto) {
       const card = criar('div', `lembrete-item contrato${g.vencido ? ' vencido' : ''}`);
       const data = criar('div', 'lembrete-data');
       data.append(criar('strong', '', formatFim(g.fim)), criar('span', '', g.vencido ? 'vencido' : 'vence em breve'));
-      const nome = g.contrato === CONTRATO_ESTIMADO ? 'Locadora (proposta não localizada)' : findContract(g.contrato)?.label || g.contrato || 'sem número';
+      const nome = g.contrato === CONTRATO_ESTIMADO ? `${LOCADORA} (proposta não localizada)` : findContract(g.contrato)?.label || g.contrato || 'sem número';
       const corpoCard = criar('div', 'lembrete-corpo');
       corpoCard.append(criar('div', 'lembrete-titulo', `Fim do contrato: ${nome}`));
       const qtd = (Object.keys(g.qtd) as Equipamento[]).filter(t => g.qtd[t]).map(t => `${g.qtd[t]} ${TIPO_PLURAL[t][g.qtd[t] === 1 ? 0 : 1]}`);

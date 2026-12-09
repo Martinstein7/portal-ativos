@@ -11,6 +11,7 @@ import { shortModel } from './modelo';
 import { initProtocolo } from './protocolo';
 import { fetchCatalogo } from './services/catalogo';
 import { CONTRATOS, FORA_DO_CONTRATO, CONTRATO_ESTIMADO, findContract, lookupBySerial, formatFim, formatInicio, formatValor, fimStatus, type ContractFields } from './contratos';
+import { EMPRESA, LOCADORA } from './marca';
 
 // ─── SECURITY CONFIG ───────────────────────────────────────────────────────────
 const ALLOWED_SORT_COLUMNS = ['serial', 'model', 'user', 'area', 'delivery_date', 'return_date', 'valor_mensal', 'fim_contrato', 'situacao'];
@@ -398,7 +399,7 @@ function renderContractSummary(elementId: string, items: Partial<ContractFields>
   const emBreve = noContrato.filter(i => fimStatus(i.fim_contrato || '') === 'em-breve').length;
   const estimados = noContrato.filter(i => i.contrato === CONTRATO_ESTIMADO).length;
   const parts = [
-    `<strong>${formatValor(total)}/mês</strong> em ${noContrato.length} ${noContrato.length === 1 ? 'item' : 'itens'} no contrato Locadora`,
+    `<strong>${formatValor(total)}/mês</strong> em ${noContrato.length} ${noContrato.length === 1 ? 'item' : 'itens'} no contrato ${LOCADORA}`,
     `${fora} fora do contrato`,
   ];
   if (estimados) parts.push(`${estimados} com valor/fim estimados`);
@@ -465,7 +466,7 @@ async function checkLogin() {
   if (inviteToken) {
     if (linkParams.has('redefinir')) {
       (document.getElementById('accept-invite-title') as HTMLElement).textContent = 'Redefinir senha';
-      (document.getElementById('accept-invite-text') as HTMLElement).textContent = 'Defina uma nova senha para o Portal de Ativos.';
+      (document.getElementById('accept-invite-text') as HTMLElement).textContent = `Defina uma nova senha para o Portal ${EMPRESA}.`;
       (acceptInviteForm.querySelector('button[type=submit]') as HTMLButtonElement).textContent = 'Salvar Nova Senha';
     }
     inviteOverlay.style.display = 'flex';
@@ -2037,7 +2038,7 @@ function renderMonitoresTable() {
 monitorSearchInput.addEventListener('input', renderMonitoresTable);
 monitorFimFilter.addEventListener('change', renderMonitoresTable);
 
-// ─── DEVOLVIDOS (notebooks e celulares que já voltaram para a Locadora) ─────────
+// ─── DEVOLVIDOS (notebooks e celulares que já voltaram para a locadora) ─────────
 function lastHistoryDate(history: { date: string, user: string }[], match: (user: string) => boolean): string {
   const h = [...(history || [])].reverse().find(x => match((x.user || '').toLowerCase()));
   return h?.date || '-';
