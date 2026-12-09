@@ -1061,6 +1061,39 @@ select option {
 /* Início do contrato, embaixo do fim na mesma célula */
 .contract-inicio { display: block; margin-top: 0.15rem; font-size: 0.72rem; color: var(--text-secondary); }
 
+/* ─── Modais: cabeçalho, botão de fechar e larguras ───────────────────────────── */
+.modal-content { position: relative; }
+.modal-sm { max-width: 450px; }
+.modal-wide { max-width: 600px; }
+.modal-header { margin-bottom: 2rem; padding-right: 2.5rem; }
+.modal-content .modal-header h2 { margin: 0; font-size: 1.5rem; }
+.modal-subtitle { margin-top: 0.25rem; color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; }
+.close-btn {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.close-btn:hover { background: color-mix(in srgb, var(--text-primary) 8%, transparent); color: var(--text-primary); }
+.history-timeline { max-height: 450px; overflow-y: auto; padding-right: 10px; }
+.modal-actions { display: flex; gap: 1rem; margin-top: 2rem; }
+.modal-actions .btn { flex: 1; justify-content: center; }
+.modal-actions .btn.is-wide { flex: 2; }
+.btn-block { width: 100%; justify-content: center; }
+.btn-lg { height: 3.5rem; font-size: 1.05rem; font-weight: 700; border-radius: 16px; }
+.settings-hint { margin-bottom: 1rem; font-size: 0.875rem; color: var(--text-secondary); }
+
 /* ─── Selos de status legíveis no modo claro ──────────────────────────────────
    Os tons claros (#4ade80, #fbbf24…) foram pensados para o fundo escuro; no claro
    eles ficavam abaixo de 2:1. Aqui o texto desce para o tom 700 da mesma cor. */
