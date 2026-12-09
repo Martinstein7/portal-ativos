@@ -1045,3 +1045,84 @@ select option {
 [data-theme="light"] .status-training { color: #1d4ed8; }
 [data-theme="light"] .status-reversa  { color: var(--accent-primary-hover); }
 
+/* ─── TEMA PRETO E BRANCO (data-accent="mono") ─────────────────────────────────
+   Funciona com os dois modos: no escuro o destaque é o branco, no claro é o preto.
+   Sem degradê e sem tinta de cor no fundo. A única cor que sobra é o vermelho de
+   --danger, reservado para o que é destrutivo ou está atrasado. */
+:root[data-accent="mono"],
+:root[data-accent="mono"][data-theme="dark"] {
+  --accent-primary: #f5f5f5;
+  --accent-primary-hover: #d4d4d4;
+  --accent-secondary: #ffffff;
+  --accent-rgb: 255, 255, 255;
+  --on-accent: #0a0a0a;
+
+  --bg-color: #0a0a0a;
+  --glass-bg: rgba(23, 23, 23, 0.72);
+  --card-bg: #141414;
+  --body-gradient: none;
+  --login-gradient: none;
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --text-primary: #f5f5f5;
+  --text-secondary: #a3a3a3;
+  --success: #e5e5e5;
+  --warning: #e5e5e5;
+  --danger: #f87171;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.7);
+}
+
+:root[data-accent="mono"][data-theme="light"] {
+  --accent-primary: #0a0a0a;
+  --accent-primary-hover: #262626;
+  --accent-secondary: #000000;
+  --accent-rgb: 0, 0, 0;
+  --on-accent: #ffffff;
+
+  --bg-color: #f5f5f5;
+  --glass-bg: rgba(255, 255, 255, 0.8);
+  --card-bg: #ffffff;
+  --glass-border: rgba(0, 0, 0, 0.12);
+  --text-primary: #0a0a0a;
+  --text-secondary: #525252;
+  --success: #171717;
+  --warning: #171717;
+  --danger: #b91c1c;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.12);
+}
+
+[data-accent="mono"] body,
+[data-accent="mono"] .login-screen { background: var(--bg-color); }
+[data-accent="mono"] .stat-card::before { background: var(--accent-primary); }
+[data-accent="mono"] .stat-value { color: var(--text-primary); }
+[data-accent="mono"] .bulk-actions-bar { box-shadow: var(--shadow-md); }
+[data-accent="mono"] .lembrete-item.contrato { border-left-color: var(--text-secondary); }
+[data-accent="mono"] ::selection { background: var(--accent-primary); color: var(--on-accent); }
+
+/* Sem cor, cada status se distingue pelo preenchimento e pelo traço do contorno. */
+[data-accent="mono"] .status-badge {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 45%, transparent);
+}
+[data-accent="mono"] .status-in-stock { background: var(--text-primary); color: var(--bg-color); border-color: var(--text-primary); }
+[data-accent="mono"] .status-in-use   { border-color: var(--text-primary); }
+[data-accent="mono"] .status-training { border-style: dashed; }
+[data-accent="mono"] .status-reversa  { border-style: dotted; border-width: 2px; }
+[data-accent="mono"] .status-warranty { background: color-mix(in srgb, var(--text-primary) 10%, transparent); color: var(--text-secondary); border-color: transparent; }
+[data-accent="mono"] .status-broken   { background: color-mix(in srgb, var(--text-primary) 22%, transparent); border-color: transparent; }
+[data-accent="mono"] .status-sinistro { border: 3px double var(--text-primary); padding: 0.25rem 0.75rem; }
+[data-accent="mono"] .status-lost     { color: var(--text-secondary); text-decoration: line-through; }
+
+/* Amostra do tema: metade preta, metade branca */
+.color-swatch[data-accent="mono"] {
+  background: linear-gradient(135deg, #0a0a0a 50%, #fafafa 50%);
+  border-color: var(--glass-border);
+}
+.color-swatch[data-accent="mono"].active {
+  border-color: var(--text-primary);
+  box-shadow: 0 0 0 3px var(--card-bg), 0 0 0 5px var(--text-primary);
+}
