@@ -14,7 +14,7 @@ import { CONTRATOS, FORA_DO_CONTRATO, CONTRATO_ESTIMADO, findContract, lookupByS
 import { EMPRESA, LOCADORA } from './marca';
 
 // ─── SECURITY CONFIG ───────────────────────────────────────────────────────────
-const ALLOWED_SORT_COLUMNS = ['serial', 'model', 'user', 'area', 'delivery_date', 'return_date', 'valor_mensal', 'fim_contrato', 'situacao'];
+const ALLOWED_SORT_COLUMNS = ['serial', 'model', 'user', 'area', 'delivery_date', 'return_date', 'valor_mensal', 'contrato', 'fim_contrato', 'situacao'];
 const MAX_FILE_SIZE_MB = 5;
 
 // ─── STATE ─────────────────────────────────────────────────────────────────────
@@ -283,6 +283,13 @@ function sortBy<T>(list: T[], state: SortState, key: (item: T, column: string) =
 }
 
 /** Mês de fim ('AAAA-MM'); "fora do contrato" e sem data vão para o fim. */
+/** Nome curto do contrato para a coluna "Contrato" (o nome completo vai na dica). */
+function contractName(item: Partial<ContractFields>): string {
+  if (!item.contrato) return '-';
+  if (item.contrato === CONTRATO_ESTIMADO) return `${LOCADORA} · estimado`;
+  return findContract(item.contrato)?.label || item.contrato;
+}
+
 function fimSortKey(item: Partial<ContractFields>): SortKey {
   const fim = item.fim_contrato || '';
   return /^\d{4}-\d{2}$/.test(fim) ? fim : null;
@@ -348,12 +355,16 @@ function modelCell(model: string): HTMLTableCellElement {
   return td;
 }
 
-/** Células "Valor/mês" e "Fim do contrato" da tabela. */
-function contractCells(item: Partial<ContractFields>): [HTMLTableCellElement, HTMLTableCellElement] {
+/** Células "Valor/mês", "Contrato" e "Fim do contrato" da tabela. */
+function contractCells(item: Partial<ContractFields>): [HTMLTableCellElement, HTMLTableCellElement, HTMLTableCellElement] {
   const tdValor = document.createElement('td');
   tdValor.className = 'col-center';
   tdValor.textContent = formatValor(item.valor_mensal);
   tdValor.style.whiteSpace = 'nowrap';
+
+  const tdContrato = document.createElement('td');
+  tdContrato.textContent = contractName(item);
+  if (item.contrato) tdContrato.title = findContract(item.contrato)?.label || item.contrato;
 
   const tdFim = document.createElement('td');
   tdFim.className = 'col-center';
@@ -386,7 +397,7 @@ function contractCells(item: Partial<ContractFields>): [HTMLTableCellElement, HT
     desde.title = 'Início do contrato: assinatura ou instalação da máquina, o que vier depois';
     tdFim.append(desde);
   }
-  return [tdValor, tdFim];
+  return [tdValor, tdContrato, tdFim];
 }
 
 /** Linha de resumo acima de cada tabela. Itens devolvidos não entram na soma. */
@@ -1012,6 +1023,7 @@ function notebookSortKey(i: Notebook, column: string): SortKey {
   if (i.user.toLowerCase().includes('reversa:') && column === 'situacao') return NOTEBOOK_STATUS_ORDER.length;
   switch (column) {
     case 'situacao':     return NOTEBOOK_STATUS_ORDER.indexOf(computeStatus(i));
+    case 'contrato':     return textSortKey(contractName(i));
     case 'fim_contrato': return fimSortKey(i);
     case 'valor_mensal': return i.valor_mensal ?? null;
     case 'model':        return textSortKey(shortModel(i.model || ''));
@@ -1089,6 +1101,7 @@ function renderTable() {
         ${showDelivery ? '<th class="sortable col-center" data-sort="delivery_date">Entrega</th>' : ''}
         ${showReturn ? '<th class="sortable col-center" data-sort="return_date">Devolução</th>' : ''}
         <th class="sortable col-center" data-sort="valor_mensal">Valor/mês</th>
+        <th class="sortable" data-sort="contrato">Contrato</th>
         <th class="sortable col-center" data-sort="fim_contrato">Fim do contrato</th>
         <th class="sortable col-center" data-sort="situacao">Situação</th>
         <th class="col-actions">Ações</th>
@@ -1398,6 +1411,7 @@ const CELULAR_STATUS_ORDER: Celular['status'][] = ['ativo', 'defeito', 'perdido'
 function celularSortKey(c: Celular, column: string): SortKey {
   switch (column) {
     case 'situacao':     return CELULAR_STATUS_ORDER.indexOf(c.status);
+    case 'contrato':     return textSortKey(contractName(c));
     case 'fim_contrato': return fimSortKey(c);
     case 'valor_mensal': return c.valor_mensal ?? null;
     case 'model':        return textSortKey(shortModel(c.model || ''));
@@ -1723,6 +1737,7 @@ const MONITOR_STATUS_ORDER: Monitor['status'][] = ['ativo', 'estoque', 'defeito'
 function monitorSortKey(m: Monitor, column: string): SortKey {
   switch (column) {
     case 'situacao':     return MONITOR_STATUS_ORDER.indexOf(m.status);
+    case 'contrato':     return textSortKey(contractName(m));
     case 'fim_contrato': return fimSortKey(m);
     case 'valor_mensal': return m.valor_mensal ?? null;
     case 'model':        return textSortKey(shortModel(m.model || ''));
