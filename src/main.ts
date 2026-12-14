@@ -10,6 +10,7 @@ import { fetchMonitores, saveMonitores } from './services/monitores';
 import type { Monitor } from './services/monitores';
 import { shortModel } from './modelo';
 import { initProtocolo } from './protocolo';
+import { initDocumentos } from './documentos';
 import { fetchCatalogo } from './services/catalogo';
 import { CONTRATOS, FORA_DO_CONTRATO, CONTRATO_ESTIMADO, findContract, lookupBySerial, formatFim, formatInicio, formatValor, fimStatus, type ContractFields } from './contratos';
 import { EMPRESA, LOCADORA } from './marca';
@@ -519,6 +520,7 @@ async function checkLogin() {
     loadCelulares();
     loadMonitores();
     protocoloUi.carregar();
+    documentosUi.aplicarPermissoes();
   } catch (err: any) {
     console.error('Erro ao verificar login:', err);
     loginOverlay.style.display = 'flex';
@@ -2156,6 +2158,8 @@ const protocoloUi = initProtocolo({
   ],
 });
 
+const documentosUi = initDocumentos({ podeEditar: () => canEdit() });
+
 // ─── VIEW TABS (Notebooks / Celulares) ─────────────────────────────────────────
 document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach(tab => {
   tab.addEventListener('click', () => {
@@ -2177,6 +2181,7 @@ document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach(tab => {
     // Recarrega ao abrir: o protocolo e os lembretes mudam com o que for feito nas outras abas
     if (targetId === 'protocolo-view') protocoloUi.abrirProtocolo();
     if (targetId === 'lembretes-view') protocoloUi.abrirLembretes();
+    if (targetId === 'documentos-view') documentosUi.abrir();
   });
 });
 

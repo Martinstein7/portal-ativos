@@ -8,6 +8,7 @@ import { celularesApiPlugin } from './server/celulares';
 import { monitoresApiPlugin } from './server/monitores';
 import { protocoloApiPlugin } from './server/protocolo';
 import { lembretesApiPlugin } from './server/lembretes';
+import { documentosApiPlugin } from './server/documentos';
 
 // IP da máquina na rede local — usado para montar links de convite que funcionem
 // em outros computadores mesmo quando o admin abre o portal via localhost.
@@ -39,6 +40,7 @@ export default defineConfig(({ command, mode }) => {
       monitoresApiPlugin(),
       protocoloApiPlugin(),
       lembretesApiPlugin(),
+      documentosApiPlugin(),
     ],
     define: { __LAN_HOST__: JSON.stringify(getLanHost()) },
   };

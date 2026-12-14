@@ -316,3 +316,10 @@ create or replace trigger lembretes_protocolo after insert or update or delete o
 alter table protocolo enable row level security;
 alter table lembretes enable row level security;
 revoke all on protocolo, lembretes from anon, authenticated;
+
+-- ─── Documentos (aba Documentos): PDFs de notas fiscais e contratos ─────────────
+-- Bucket privado: só a chave secreta (servidor) lê e grava. A lista fica em
+-- configuracoes → 'documentos' (ver src/documentos-regras.ts).
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('documentos', 'documentos', false, 10485760, '{application/pdf}')
+on conflict (id) do nothing;
