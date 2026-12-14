@@ -6,9 +6,10 @@ import { EMPRESA } from '../../src/marca';
 import { rotasDeAcesso } from './acesso';
 import { rotasDeEquipamentos } from './equipamentos';
 import { rotasDeRegistros } from './registros';
+import { rotasDeDocumentos } from './documentos';
 import { HttpError } from './supabase';
 
-const ROTAS: Record<string, (corpo: any) => unknown> = { ...rotasDeAcesso, ...rotasDeEquipamentos, ...rotasDeRegistros };
+const ROTAS: Record<string, (corpo: any) => unknown> = { ...rotasDeAcesso, ...rotasDeEquipamentos, ...rotasDeRegistros, ...rotasDeDocumentos };
 
 export function doGet(): GoogleAppsScript.HTML.HtmlOutput {
   return HtmlService.createHtmlOutputFromFile('Index')

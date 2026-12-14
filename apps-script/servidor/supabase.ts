@@ -116,3 +116,40 @@ export function substituirTabela(tabela: string, linhas: { id: string }[], autor
   const sobrando = selectAll<{ id: string }>(tabela, 'id').map(l => l.id).filter(id => !enviados.has(id));
   excluirIds(tabela, sobrando, autor, `Salvar ${tabela}`);
 }
+
+// ─── Arquivos (Storage do Supabase) ──────────────────────────────────────────────
+interface PedidoDeArquivo {
+  metodo?: GoogleAppsScript.URL_Fetch.HttpMethod;
+  corpo?: unknown;                        // JSON
+  arquivo?: GoogleAppsScript.Base.Blob;   // envio de arquivo
+}
+
+/** Chama a API do Storage (/storage/v1/...) e devolve o JSON, ou lança o erro dizendo o que se tentava fazer. */
+export function storage<T = unknown>(caminho: string, pedido: PedidoDeArquivo, oQue: string): T {
+  const { url, chave } = conexao();
+  const opcoes: GoogleAppsScript.URL_Fetch.URLFetchRequestOptions = {
+    method: pedido.metodo || 'get',
+    headers: { apikey: chave, Authorization: `Bearer ${chave}` },
+    muteHttpExceptions: true,
+  };
+  if (pedido.arquivo) {
+    opcoes.contentType = pedido.arquivo.getContentType() || 'application/octet-stream';
+    opcoes.payload = pedido.arquivo.getBytes();
+  } else if (pedido.corpo !== undefined) {
+    opcoes.contentType = 'application/json';
+    opcoes.payload = JSON.stringify(pedido.corpo);
+  }
+  const resposta = UrlFetchApp.fetch(`${url}/storage/v1/${caminho}`, opcoes);
+  const texto = resposta.getContentText();
+  if (resposta.getResponseCode() >= 300) {
+    let mensagem = texto;
+    try { mensagem = JSON.parse(texto).message || texto; } catch { /* resposta sem JSON */ }
+    throw new Error(`${oQue}: ${mensagem}`);
+  }
+  return (texto ? JSON.parse(texto) : null) as T;
+}
+
+/** Endereço completo de um link do Storage que a API devolve sem o domínio (ex.: links assinados). */
+export function enderecoDoStorage(relativo: string): string {
+  return `${conexao().url}/storage/v1${relativo.startsWith('/') ? '' : '/'}${relativo}`;
+}
