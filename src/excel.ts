@@ -188,7 +188,7 @@ export async function exportToExcel(data: Notebook[]) {
 }
 
 const CELULAR_STATUS_TEXT: Record<Celular['status'], string> = {
-  ativo: 'Ativo', devolvido: 'Devolvido', defeito: 'Defeito', perdido: 'Perdido'
+  ativo: 'Ativo', estoque: 'Estoque', devolvido: 'Devolvido', defeito: 'Defeito', perdido: 'Perdido'
 };
 
 export async function exportCelulares(data: Celular[]) {

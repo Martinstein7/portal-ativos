@@ -8,8 +8,8 @@ import { toDbDate } from './datas';
 import { withContractDefaults, type ContractFields } from '../src/contratos';
 
 type History = { date: string, user: string, notes: string, actor: string }[];
-type Status = 'ativo' | 'devolvido' | 'defeito' | 'perdido';
-const STATUS: Status[] = ['ativo', 'devolvido', 'defeito', 'perdido'];
+type Status = 'ativo' | 'estoque' | 'devolvido' | 'defeito' | 'perdido';
+const STATUS: Status[] = ['ativo', 'estoque', 'devolvido', 'defeito', 'perdido'];
 
 interface CelularRow extends Partial<ContractFields> {
   id: string;

@@ -202,7 +202,7 @@
 
       <!-- ─── Celulares (estrutura visual — aguardando base de dados) ─── -->
       <div id="celulares-view" class="view-panel" style="display: none;">
-        <div class="stats-grid cols-5">
+        <div class="stats-grid cols-6">
           <div class="stat-card celular-stat-card active" data-status="all">
             <span class="stat-label">Total de Celulares</span>
             <span class="stat-value" id="celular-total-count">0</span>
@@ -210,6 +210,10 @@
           <div class="stat-card celular-stat-card" data-status="ativo">
             <span class="stat-label">Ativos</span>
             <span class="stat-value tone-warning" id="celular-ativos-count">0</span>
+          </div>
+          <div class="stat-card celular-stat-card" data-status="estoque">
+            <span class="stat-label">Estoque</span>
+            <span class="stat-value tone-success" id="celular-estoque-count">0</span>
           </div>
           <div class="stat-card celular-stat-card" data-status="contrato" title="Celulares com contrato %LOCADORA% (devolvidos não contam)">
             <span class="stat-label">No Contrato</span>
@@ -479,6 +483,7 @@
             <label>Situação</label>
             <select id="celular-form-status" name="status">
               <option value="ativo">Ativo</option>
+              <option value="estoque">Estoque</option>
               <option value="devolvido">Devolvido</option>
               <option value="defeito">Defeito</option>
               <option value="perdido">Perdido</option>

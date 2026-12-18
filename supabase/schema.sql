@@ -41,7 +41,7 @@ create table if not exists celulares (
   imei            text not null,
   modelo          text not null default '-',
   usuario         text not null default '-',
-  situacao        text not null default 'ativo' check (situacao in ('ativo', 'devolvido', 'defeito', 'perdido')),
+  situacao        text not null default 'ativo' check (situacao in ('ativo', 'estoque', 'devolvido', 'defeito', 'perdido')),
   observacoes     text not null default '',
   contrato        text not null default '',
   valor_mensal    numeric(10, 2),

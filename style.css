@@ -1145,6 +1145,7 @@ select option {
 
 /* ─── Telas principais: cards, barra de ferramentas e seleção em massa ────────── */
 .stats-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+.stats-grid.cols-6 { grid-template-columns: repeat(6, 1fr); }
 .stats-grid.cols-8 { grid-template-columns: repeat(8, 1fr); }
 
 /* Tons dos números dos cards: claros no escuro, escurecidos no claro */
