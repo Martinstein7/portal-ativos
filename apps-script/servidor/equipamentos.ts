@@ -69,8 +69,8 @@ function notebookParaBanco(n: Notebook): Omit<NotebookDb, 'criado_em'> {
 }
 
 // ─── Celulares ───────────────────────────────────────────────────────────────────
-type SituacaoCelular = 'ativo' | 'devolvido' | 'defeito' | 'perdido';
-const SITUACOES_CELULAR: SituacaoCelular[] = ['ativo', 'devolvido', 'defeito', 'perdido'];
+type SituacaoCelular = 'ativo' | 'estoque' | 'devolvido' | 'defeito' | 'perdido';
+const SITUACOES_CELULAR: SituacaoCelular[] = ['ativo', 'estoque', 'devolvido', 'defeito', 'perdido'];
 interface Celular extends Partial<ContractFields> {
   id: string; imei: string; model: string; user: string;
   status: SituacaoCelular; notes: string; history: Historico;
