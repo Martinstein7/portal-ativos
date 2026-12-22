@@ -33,7 +33,7 @@ export interface CatalogoContratos {
 
 // Locados pela locadora, mas sem proposta localizada: valor pelo modelo equivalente
 // nos contratos do catálogo e fim = instalação + 36 meses
-const ESTIMADO: ContractInfo = { id: CONTRATO_ESTIMADO, label: `${LOCADORA} · proposta não localizada (valor e fim estimados)`, fim: '' };
+const ESTIMADO: ContractInfo = { id: CONTRATO_ESTIMADO, label: 'Estimado', fim: '' };
 
 /** Lista viva: é preenchida por loadCatalogo() (mantém a mesma referência). */
 export const CONTRATOS: ContractInfo[] = [ESTIMADO];

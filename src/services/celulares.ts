@@ -8,7 +8,7 @@ export interface Celular extends Partial<ContractFields> {
   imei: string;
   model: string;
   user: string;
-  status: 'ativo' | 'devolvido' | 'defeito' | 'perdido';
+  status: 'ativo' | 'estoque' | 'devolvido' | 'defeito' | 'perdido';
   notes: string;
   history: { date: string, user: string, notes: string, actor: string }[];
 }

@@ -88,6 +88,13 @@
           <span class="sidebar-section">Acompanhamento</span>
           <button class="tab-btn" id="tab-lembretes" data-view="lembretes-view">Lembretes <span class="tab-badge" id="lembretes-badge" hidden></span></button>
           <button class="tab-btn" id="tab-protocolo" data-view="protocolo-view">Relatório</button>
+          <button class="tab-btn" id="tab-documentos" data-view="documentos-view" aria-expanded="false" aria-controls="documentos-submenu">Documentos <span class="nav-seta" aria-hidden="true"></span></button>
+          <div class="nav-submenu" id="documentos-submenu" hidden>
+            <button type="button" class="nav-subitem" data-doc-secao="todas">Todos</button>
+            <button type="button" class="nav-subitem" data-doc-secao="notas">Notas fiscais</button>
+            <button type="button" class="nav-subitem" data-doc-secao="contratos">Contratos</button>
+            <button type="button" class="nav-subitem" data-doc-secao="faturamentos">Faturamentos</button>
+          </div>
         </nav>
 
         <div class="sidebar-footer header-actions">
@@ -196,7 +203,7 @@
 
       <!-- ─── Celulares (estrutura visual — aguardando base de dados) ─── -->
       <div id="celulares-view" class="view-panel" style="display: none;">
-        <div class="stats-grid cols-5">
+        <div class="stats-grid cols-6">
           <div class="stat-card celular-stat-card active" data-status="all">
             <span class="stat-label">Total de Celulares</span>
             <span class="stat-value" id="celular-total-count">0</span>
@@ -204,6 +211,10 @@
           <div class="stat-card celular-stat-card" data-status="ativo">
             <span class="stat-label">Ativos</span>
             <span class="stat-value tone-warning" id="celular-ativos-count">0</span>
+          </div>
+          <div class="stat-card celular-stat-card" data-status="estoque">
+            <span class="stat-label">Estoque</span>
+            <span class="stat-value tone-success" id="celular-estoque-count">0</span>
           </div>
           <div class="stat-card celular-stat-card" data-status="contrato" title="Celulares com contrato %LOCADORA% (devolvidos não contam)">
             <span class="stat-label">No Contrato</span>
@@ -340,6 +351,15 @@
         <div id="lembretes-lista"></div>
       </div>
 
+      <!-- ─── Documentos: notas fiscais, contratos e faturamentos (src/documentos.ts) ─ -->
+      <div id="documentos-view" class="view-panel" style="display: none;">
+        <div class="filter-section toolbar">
+          <button class="btn btn-primary" id="novo-documento-btn">Adicionar documento</button>
+          <input type="text" class="search-bar" id="documentos-busca" placeholder="Pesquisar pelo nome do documento..." />
+        </div>
+        <div id="documentos-lista"></div>
+      </div>
+
       <!-- ─── Relatório (tabela "protocolo": tudo o que aconteceu, automático e manual) ─ -->
       <div id="protocolo-view" class="view-panel" style="display: none;">
         <div class="filter-section toolbar">
@@ -464,6 +484,7 @@
             <label>Situação</label>
             <select id="celular-form-status" name="status">
               <option value="ativo">Ativo</option>
+              <option value="estoque">Estoque</option>
               <option value="devolvido">Devolvido</option>
               <option value="defeito">Defeito</option>
               <option value="perdido">Perdido</option>
@@ -612,6 +633,38 @@
     </div>
 
     <!-- Modal: Lembrete (novo ou edição) -->
+    <div id="documento-modal" class="modal-overlay" style="display: none;">
+      <div class="modal-content">
+        <h2>Adicionar documento</h2>
+        <form id="documento-form">
+          <div class="form-group">
+            <label>Seção</label>
+            <select id="documento-secao" name="secao" required>
+              <option value="notas">Notas fiscais</option>
+              <option value="contratos">Contratos</option>
+              <option value="faturamentos">Faturamentos</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label id="documento-arquivo-rotulo">Arquivo (PDF, até 10 MB)</label>
+            <input type="file" id="documento-arquivo" name="arquivo" accept="application/pdf,.pdf" required />
+          </div>
+          <div class="form-group">
+            <label>Nome</label>
+            <input type="text" id="documento-nome" name="nome" required maxlength="200" placeholder="Ex: NF 254244 - devolução de notebooks" />
+          </div>
+          <div class="form-group">
+            <label>Observações</label>
+            <textarea id="documento-observacoes" name="observacoes" rows="3" maxlength="1000" placeholder="Opcional"></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="submit" class="btn btn-primary">Enviar</button>
+            <button type="button" class="btn" id="documento-cancelar">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <div id="lembrete-modal" class="modal-overlay" style="display: none;">
       <div class="modal-content">
         <h2 id="lembrete-modal-title">Novo lembrete</h2>

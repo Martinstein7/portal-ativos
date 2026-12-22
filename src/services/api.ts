@@ -15,7 +15,35 @@ export const session = {
   }
 };
 
+// ─── Apps Script ─────────────────────────────────────────────────────────────────
+// Publicado como web app do Google Apps Script, o portal não tem servidor HTTP: as
+// chamadas viram google.script.run.api(caminho, corpo), que responde às mesmas rotas
+// (ver apps-script/servidor). O login é a conta Google de quem abre o portal.
+interface ScriptRun {
+  withSuccessHandler(fn: (resposta: string) => void): ScriptRun;
+  withFailureHandler(fn: (erro: Error) => void): ScriptRun;
+  api(caminho: string, corpo: string | null): void;
+}
+const scriptRun = (globalThis as { google?: { script?: { run?: ScriptRun } } }).google?.script?.run;
+
+/** true quando o portal roda dentro do Apps Script, com login pela conta Google. */
+export const MODO_GOOGLE = Boolean(scriptRun);
+
+function chamarAppsScript<T>(run: ScriptRun, url: string, body: unknown, fallbackError: string): Promise<T> {
+  return new Promise((resolve, reject) => {
+    run
+      .withSuccessHandler(texto => {
+        const resposta = JSON.parse(texto) as { ok: boolean; data?: T; error?: string };
+        if (resposta.ok) resolve(resposta.data as T);
+        else reject(new Error(resposta.error || fallbackError));
+      })
+      .withFailureHandler(erro => reject(new Error(erro?.message || fallbackError)))
+      .api(url, body === undefined ? null : JSON.stringify(body));
+  });
+}
+
 export async function apiFetch<T = any>(url: string, body?: unknown, fallbackError = 'Erro ao falar com o servidor.'): Promise<T> {
+  if (scriptRun) return chamarAppsScript<T>(scriptRun, url, body, fallbackError);
   const token = session.get();
   const res = await fetch(url, {
     method: body === undefined ? 'GET' : 'POST',

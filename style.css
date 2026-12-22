@@ -929,6 +929,24 @@ select option {
 .lembrete-acoes { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
 .lembrete-btn { padding: 0.45rem 0.9rem; font-size: 0.8rem; border-radius: 10px; }
 
+/* Documentos: reaproveitam o cartão dos lembretes */
+.documento-item { border-left-color: var(--text-secondary); }
+.documento-item .lembrete-data strong { font-size: 0.95rem; letter-spacing: 0.06em; }
+.documento-nome {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.documento-nome:hover { color: var(--accent-secondary); text-decoration: underline; }
+.documentos-vazio { margin: 0; padding: 1rem 0; color: var(--text-secondary); font-size: 0.9rem; }
+
 .protocolo-autor { white-space: nowrap; font-weight: 600; }
 .protocolo-equip { white-space: nowrap; }
 .protocolo-equip-tipo { display: block; font-size: 0.75rem; color: var(--text-secondary); }
@@ -1001,6 +1019,36 @@ select option {
 }
 .sidebar-nav .tab-btn:hover { background: rgba(var(--accent-rgb), 0.12); color: var(--accent-secondary); }
 .sidebar-nav .tab-btn.active { background: var(--accent-primary); color: var(--on-accent); }
+/* Submenu do botão "Documentos": as seções da aba */
+.nav-seta {
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.2rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.15s ease;
+  opacity: 0.7;
+}
+.tab-btn[aria-expanded="true"] .nav-seta { transform: rotate(-135deg) translateY(-2px); }
+.nav-submenu { display: flex; flex-direction: column; gap: 0.1rem; margin: 0.15rem 0 0.35rem 0.85rem; padding-left: 0.6rem; border-left: 1px solid var(--glass-border); }
+.nav-submenu[hidden] { display: none; }
+.nav-subitem {
+  padding: 0.45rem 0.7rem;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.nav-subitem:hover { background: rgba(var(--accent-rgb), 0.12); color: var(--accent-secondary); }
+.nav-subitem.active { color: var(--text-primary); background: rgba(var(--accent-rgb), 0.1); }
+.nav-subitem:focus-visible, .documento-nome:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+
 .sidebar-footer { position: relative; }
 .sidebar-footer .header-dropdown-wrapper > .btn { width: 100%; justify-content: center; }
 .sidebar .header-dropdown-menu { top: auto; bottom: calc(100% + 10px); left: 0; right: auto; width: 100%; min-width: 0; }
@@ -1031,6 +1079,7 @@ select option {
   .sidebar-brand h1 { font-size: 1.5rem; margin-bottom: 0.2rem; }
   .sidebar-nav { order: 3; width: 100%; flex: none; flex-direction: row; overflow-x: auto; }
   .sidebar-section { display: none; }
+  .nav-submenu, .nav-seta { display: none; }
   .sidebar-nav .tab-btn { width: auto; white-space: nowrap; }
   .sidebar-footer { margin-left: auto; }
   .sidebar .header-dropdown-menu { top: calc(100% + 10px); bottom: auto; left: auto; right: 0; width: 240px; }
@@ -1096,6 +1145,7 @@ select option {
 
 /* ─── Telas principais: cards, barra de ferramentas e seleção em massa ────────── */
 .stats-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+.stats-grid.cols-6 { grid-template-columns: repeat(6, 1fr); }
 .stats-grid.cols-8 { grid-template-columns: repeat(8, 1fr); }
 
 /* Tons dos números dos cards: claros no escuro, escurecidos no claro */

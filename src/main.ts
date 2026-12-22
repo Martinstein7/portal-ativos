@@ -3,12 +3,14 @@ import type { Notebook } from './excel';
 import { db } from './services/database';
 import { auth } from './services/auth';
 import type { UserRole } from './services/auth';
+import { MODO_GOOGLE } from './services/api';
 import { fetchCelulares, saveCelulares } from './services/celulares';
 import type { Celular } from './services/celulares';
 import { fetchMonitores, saveMonitores } from './services/monitores';
 import type { Monitor } from './services/monitores';
 import { shortModel } from './modelo';
 import { initProtocolo } from './protocolo';
+import { initDocumentos } from './documentos';
 import { fetchCatalogo } from './services/catalogo';
 import { CONTRATOS, FORA_DO_CONTRATO, CONTRATO_ESTIMADO, findContract, lookupBySerial, formatFim, formatInicio, formatValor, fimStatus, type ContractFields } from './contratos';
 import { EMPRESA, LOCADORA } from './marca';
@@ -137,6 +139,7 @@ const celularContratoValue = document.getElementById('celular-contrato-value') a
 const devolvidosBody     = document.getElementById('devolvidos-body')       as HTMLElement;
 const devolvidosEmpty    = document.getElementById('devolvidos-empty')      as HTMLElement;
 const devolvidosSearch   = document.getElementById('devolvidos-search-input') as HTMLInputElement;
+const celularEstoqueCount = document.getElementById('celular-estoque-count') as HTMLElement;
 const celularDefeitoCount = document.getElementById('celular-defeito-count') as HTMLElement;
 const celularPerdidosCount = document.getElementById('celular-perdidos-count') as HTMLElement;
 
@@ -518,16 +521,36 @@ async function checkLogin() {
     loadCelulares();
     loadMonitores();
     protocoloUi.carregar();
-  } catch (err) {
+    documentosUi.aplicarPermissoes();
+  } catch (err: any) {
     console.error('Erro ao verificar login:', err);
     loginOverlay.style.display = 'flex';
     mainApp.style.display = 'none';
+    // Conta Google sem acesso: não há senha a digitar, só o motivo e o que fazer
+    if (MODO_GOOGLE) {
+      loginForm.style.display = 'none';
+      (loginOverlay.querySelector('.login-subtitle') as HTMLElement).textContent = err.message;
+    }
   } finally {
     hideLoadingScreen();
   }
 }
 
+/** No Apps Script o login é a conta Google: senhas, convites e "Sair" não existem. */
+function hideLocalLoginControls() {
+  [btnChangePass, logoutBtn, btnShowInvite, inviteFormContainer, resetPassSection].forEach(el => el.remove());
+  const passInput = document.getElementById('new-user-pass') as HTMLInputElement;
+  passInput.required = false;
+  passInput.closest('.form-group')?.remove();
+  btnShowAddUser.textContent = 'Dar Acesso a um Colega';
+  (btnShowAddUser.previousElementSibling as HTMLElement).textContent =
+    'A pessoa entra com a conta Google da empresa, sem senha. Informe o e-mail e o nível de acesso.';
+  (addUserForm.querySelector('button[type=submit]') as HTMLButtonElement).textContent = 'Dar Acesso';
+}
+
 function applyRolePermissions() {
+  if (MODO_GOOGLE) hideLocalLoginControls();
+
   // Show user email and role indicator in header
   const userDisplay = document.getElementById('user-display') as HTMLElement;
   if (userDisplay) {
@@ -583,16 +606,17 @@ addUserForm.addEventListener('submit', async (e) => {
   const email    = (document.getElementById('new-user-email') as HTMLInputElement).value.trim();
   const password = (document.getElementById('new-user-pass')  as HTMLInputElement).value;
   const role     = (document.getElementById('new-user-role')  as HTMLSelectElement).value as UserRole;
-  setLoading(submitBtn, true, 'Gerar Acesso');
+  const label    = submitBtn.textContent?.trim() || 'Gerar Acesso';
+  setLoading(submitBtn, true, label);
   try {
     await auth.createUser(email, password, role);
-    setLoading(submitBtn, false, 'Gerar Acesso');
+    setLoading(submitBtn, false, label);
     alert(`Acesso criado com permissão: ${role}`);
     addUserForm.reset();
     addUserFormContainer.style.display = 'none';
   } catch (err: any) {
     alert(err.message);
-    setLoading(submitBtn, false, 'Gerar Acesso');
+    setLoading(submitBtn, false, label);
   }
 });
 
@@ -1407,7 +1431,7 @@ function showHistory(id: string) {
 // ─── CELULARES (tabela "celulares" no Supabase, via /api/celulares) ────────────
 let currentCelularFilter: 'all' | 'contrato' | Celular['status'] = 'all';
 const celularSort: SortState = { column: 'imei', direction: 'asc' };
-const CELULAR_STATUS_ORDER: Celular['status'][] = ['ativo', 'defeito', 'perdido', 'devolvido'];
+const CELULAR_STATUS_ORDER: Celular['status'][] = ['ativo', 'estoque', 'defeito', 'perdido', 'devolvido'];
 function celularSortKey(c: Celular, column: string): SortKey {
   switch (column) {
     case 'situacao':     return CELULAR_STATUS_ORDER.indexOf(c.status);
@@ -1450,12 +1474,12 @@ setupContractInputs('celular-form', document.getElementById('celular-form-imei')
 celularCloseModal.addEventListener('click', () => { celularModal.style.display = 'none'; celularForm.reset(); });
 
 function celularStatusFromForm(value: FormDataEntryValue | null): Celular['status'] {
-  return value === 'devolvido' ? 'devolvido' : value === 'defeito' ? 'defeito' : value === 'perdido' ? 'perdido' : 'ativo';
+  return value === 'estoque' ? 'estoque' : value === 'devolvido' ? 'devolvido' : value === 'defeito' ? 'defeito' : value === 'perdido' ? 'perdido' : 'ativo';
 }
 
-// Protocolo: Devolvido/Perdido nunca mantêm um usuário vinculado — o campo some imediatamente.
+// Protocolo: Estoque/Devolvido/Perdido nunca mantêm um usuário vinculado — o campo some imediatamente.
 function celularClearsUser(status: Celular['status']): boolean {
-  return status === 'devolvido' || status === 'perdido';
+  return status === 'estoque' || status === 'devolvido' || status === 'perdido';
 }
 function updateCelularUserFieldVisibility() {
   celularFormUserGroup.style.display = celularClearsUser(celularStatusFromForm(celularFormStatus.value)) ? 'none' : '';
@@ -1554,6 +1578,19 @@ async function markCelularReturned(id: string) {
   }
 }
 
+async function markCelularEstoque(id: string) {
+  const c = celulares.find(x => x.id === id); if (!c) return;
+  c.status = 'estoque';
+  c.user = '';
+  c.history.push({ date: today(), user: 'estoque', notes: 'Retornou ao estoque', actor: currentUserEmail });
+  try {
+    await saveCelulares(celulares);
+    await loadCelulares();
+  } catch (err: any) {
+    alert('Erro ao salvar: ' + err.message);
+  }
+}
+
 async function markCelularLost(id: string) {
   if (!confirm('Marcar este celular como perdido?')) return;
   const c = celulares.find(x => x.id === id); if (!c) return;
@@ -1595,6 +1632,7 @@ function showCelularHistory(id: string) {
     else if (notes.includes('Alterações')) title = 'Edição de Ativo';
     else if (notes.includes('Defeito')) title = 'Registro de Defeito';
     else if (h.user === 'devolvido') title = 'Devolução de Equipamento';
+    else if (h.user === 'estoque') title = 'Retorno ao Estoque';
 
     itemDiv.innerHTML = `
       <div class="timeline-content">
@@ -1617,12 +1655,14 @@ function renderCelularesTable() {
   const total = comEmpresa.length;
   const ativos = comEmpresa.filter(c => c.status === 'ativo').length;
   const noContrato = comEmpresa.filter(c => c.contrato);
+  const estoque = comEmpresa.filter(c => c.status === 'estoque').length;
   const defeito = comEmpresa.filter(c => c.status === 'defeito').length;
   const perdidos = comEmpresa.filter(c => c.status === 'perdido').length;
   celularTotalCount.textContent = String(total);
   celularAtivosCount.textContent = String(ativos);
   celularContratoCount.textContent = String(noContrato.length);
   celularContratoValue.textContent = `${formatValor(noContrato.reduce((s, c) => s + (c.valor_mensal || 0), 0))}/mês`;
+  celularEstoqueCount.textContent = String(estoque);
   celularDefeitoCount.textContent = String(defeito);
   celularPerdidosCount.textContent = String(perdidos);
   renderDevolvidos();
@@ -1654,10 +1694,10 @@ function renderCelularesTable() {
     const tdUser = document.createElement('td'); tdUser.className = 'col-wide'; tdUser.textContent = c.user || '-';
 
     const statusClassMap: Record<Celular['status'], string> = {
-      ativo: 'status-in-use', devolvido: 'status-warranty', defeito: 'status-broken', perdido: 'status-lost'
+      ativo: 'status-in-use', estoque: 'status-in-stock', devolvido: 'status-warranty', defeito: 'status-broken', perdido: 'status-lost'
     };
     const statusTextMap: Record<Celular['status'], string> = {
-      ativo: 'Ativo', devolvido: 'Devolvido', defeito: 'Defeito', perdido: 'Perdido'
+      ativo: 'Ativo', estoque: 'Estoque', devolvido: 'Devolvido', defeito: 'Defeito', perdido: 'Perdido'
     };
     const tdStatus = document.createElement('td');
     tdStatus.className = 'col-center';
@@ -1688,6 +1728,11 @@ function renderCelularesTable() {
     editBtn.textContent = 'Editar';
     editBtn.onclick = () => startEditCelular(c.id);
 
+    const stockBtn = document.createElement('button');
+    stockBtn.className = 'dropdown-item';
+    stockBtn.textContent = 'Voltar ao Estoque';
+    stockBtn.onclick = () => markCelularEstoque(c.id);
+
     const brokenBtn = document.createElement('button');
     brokenBtn.className = 'dropdown-item';
     brokenBtn.textContent = 'Defeito';
@@ -1711,7 +1756,7 @@ function renderCelularesTable() {
     deleteBtn.textContent = 'Excluir';
     deleteBtn.onclick = () => deleteCelular(c.id);
 
-    dropdown.append(historyBtn, editBtn, brokenBtn, returnBtn, lostBtn, divider, deleteBtn);
+    dropdown.append(historyBtn, editBtn, ...(c.status === 'estoque' ? [] : [stockBtn]), brokenBtn, returnBtn, lostBtn, divider, deleteBtn);
     trigger.onclick = (e) => {
       e.stopPropagation();
       document.querySelectorAll('.actions-dropdown.show').forEach(d => { if (d !== dropdown) d.classList.remove('show'); });
@@ -2135,6 +2180,8 @@ const protocoloUi = initProtocolo({
   ],
 });
 
+const documentosUi = initDocumentos({ podeEditar: () => canEdit() });
+
 // ─── VIEW TABS (Notebooks / Celulares) ─────────────────────────────────────────
 document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach(tab => {
   tab.addEventListener('click', () => {
@@ -2156,6 +2203,7 @@ document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach(tab => {
     // Recarrega ao abrir: o protocolo e os lembretes mudam com o que for feito nas outras abas
     if (targetId === 'protocolo-view') protocoloUi.abrirProtocolo();
     if (targetId === 'lembretes-view') protocoloUi.abrirLembretes();
+    if (targetId === 'documentos-view') documentosUi.abrir();
   });
 });
 
