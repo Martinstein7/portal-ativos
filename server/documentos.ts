@@ -7,7 +7,7 @@ import { requireUser, readJson, sendJson, sendError, HttpError } from './auth';
 import { db, run, AUTOR_HEADER } from './supabase';
 import {
   BUCKET_DOCUMENTOS, CHAVE_DOCUMENTOS, VALIDADE_LINK_SEGUNDOS,
-  FORMATOS, validarEnvio, descricaoDoDocumento, formatoDe, nomeParaBaixar, type Documento,
+  FORMATOS, validarEnvio, descricaoDoDocumento, formatoDe, nomeParaBaixar, podeVisualizar, type Documento,
 } from '../src/documentos-regras';
 
 async function lerLista(): Promise<Documento[]> {
@@ -66,6 +66,14 @@ export function documentosApiPlugin(): Plugin {
               const opcoes = formatoDe(doc) === 'pdf' ? undefined : { download: nomeParaBaixar(doc) };
               const data = await run(storage().createSignedUrl(doc.arquivo, VALIDADE_LINK_SEGUNDOS, opcoes), 'Abrir arquivo');
               return sendJson(res, 200, { url: data.signedUrl });
+            }
+            case 'POST /conteudo': {
+              // Conteúdo da planilha, para o visualizador do portal
+              await requireUser(req);
+              const [doc] = await buscar(await readJson(req));
+              if (!podeVisualizar(doc)) throw new HttpError(400, 'Este arquivo não pode ser visualizado no portal. Use "Baixar".');
+              const blob = await run(storage().download(doc.arquivo), 'Ler arquivo');
+              return sendJson(res, 200, { conteudo: Buffer.from(await blob.arrayBuffer()).toString('base64') });
             }
             case 'POST /excluir': {
               const user = await requireUser(req, 'editor');

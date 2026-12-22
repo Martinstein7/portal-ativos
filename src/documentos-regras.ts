@@ -59,6 +59,9 @@ export interface Documento {
 
 export const formatoDe = (d: Pick<Documento, 'formato'>): FormatoDocumento => d.formato ?? 'pdf';
 
+/** Planilhas .xlsx podem ser vistas no próprio portal; o .xls (Excel antigo) só baixando. */
+export const podeVisualizar = (d: Pick<Documento, 'formato'>) => formatoDe(d) === 'xlsx';
+
 /** Nome do arquivo ao baixar: o nome do documento com a extensão. */
 export function nomeParaBaixar(d: Pick<Documento, 'nome' | 'formato'>): string {
   return `${d.nome.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'documento'}.${formatoDe(d)}`;

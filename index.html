@@ -633,6 +633,23 @@
     </div>
 
     <!-- Modal: Lembrete (novo ou edição) -->
+    <!-- Modal: visualizar planilha de faturamento (src/planilha-visualizador.ts) -->
+    <div id="planilha-modal" class="modal-overlay" style="display: none;">
+      <div class="modal-content modal-planilha" role="dialog" aria-modal="true" aria-labelledby="planilha-titulo">
+        <button type="button" class="close-btn" id="planilha-fechar" aria-label="Fechar">&times;</button>
+        <div class="planilha-topo">
+          <h2 id="planilha-titulo"></h2>
+          <div class="planilha-ferramentas">
+            <input type="search" class="search-bar" id="planilha-busca" placeholder="Buscar na planilha..." aria-label="Buscar na planilha" />
+            <button type="button" class="btn lembrete-btn" id="planilha-baixar">Baixar</button>
+          </div>
+        </div>
+        <div class="planilha-abas" id="planilha-abas" role="tablist" hidden></div>
+        <div class="planilha-corpo" id="planilha-corpo"></div>
+        <p class="planilha-resumo" id="planilha-resumo" aria-live="polite"></p>
+      </div>
+    </div>
+
     <div id="documento-modal" class="modal-overlay" style="display: none;">
       <div class="modal-content">
         <h2>Adicionar documento</h2>

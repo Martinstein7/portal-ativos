@@ -1,10 +1,10 @@
 // ─── Documentos: notas fiscais, contratos (PDF) e faturamentos (Excel) ───────────────────────────────
 // Mesmas regras de server/documentos.ts (ver src/documentos-regras.ts).
 import { exigirUsuario } from './acesso';
-import { HttpError, enderecoDoStorage, filtroIgual, inserir, selecionar, storage, upsert } from './supabase';
+import { HttpError, baixarDoStorage, enderecoDoStorage, filtroIgual, inserir, selecionar, storage, upsert } from './supabase';
 import {
   BUCKET_DOCUMENTOS, CHAVE_DOCUMENTOS, VALIDADE_LINK_SEGUNDOS,
-  FORMATOS, validarEnvio, descricaoDoDocumento, formatoDe, nomeParaBaixar, type Documento,
+  FORMATOS, validarEnvio, descricaoDoDocumento, formatoDe, nomeParaBaixar, podeVisualizar, type Documento,
 } from '../../src/documentos-regras';
 
 function lerLista(): Documento[] {
@@ -61,6 +61,14 @@ export const rotasDeDocumentos: Record<string, (corpo: any) => unknown> = {
     // PDF abre no navegador; planilha é baixada já com o nome do documento
     const url = enderecoDoStorage(signedURL);
     return { url: formatoDe(doc) === 'pdf' ? url : `${url}&download=${encodeURIComponent(nomeParaBaixar(doc))}` };
+  },
+
+  'POST /api/documentos/conteudo': corpo => {
+    // Conteúdo da planilha, para o visualizador do portal
+    exigirUsuario();
+    const [doc] = buscar(corpo);
+    if (!podeVisualizar(doc)) throw new HttpError(400, 'Este arquivo não pode ser visualizado no portal. Use "Baixar".');
+    return { conteudo: baixarDoStorage(`object/${BUCKET_DOCUMENTOS}/${doc.arquivo}`, 'Ler arquivo') };
   },
 
   'POST /api/documentos/excluir': corpo => {

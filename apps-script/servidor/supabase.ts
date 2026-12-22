@@ -149,6 +149,22 @@ export function storage<T = unknown>(caminho: string, pedido: PedidoDeArquivo, o
   return (texto ? JSON.parse(texto) : null) as T;
 }
 
+/** Baixa um arquivo do Storage e devolve o conteúdo em base64. */
+export function baixarDoStorage(caminho: string, oQue: string): string {
+  const { url, chave } = conexao();
+  const resposta = UrlFetchApp.fetch(`${url}/storage/v1/${caminho}`, {
+    headers: { apikey: chave, Authorization: `Bearer ${chave}` },
+    muteHttpExceptions: true,
+  });
+  if (resposta.getResponseCode() >= 300) {
+    const texto = resposta.getContentText();
+    let mensagem = texto;
+    try { mensagem = JSON.parse(texto).message || texto; } catch { /* resposta sem JSON */ }
+    throw new Error(`${oQue}: ${mensagem}`);
+  }
+  return Utilities.base64Encode(resposta.getBlob().getBytes());
+}
+
 /** Endereço completo de um link do Storage que a API devolve sem o domínio (ex.: links assinados). */
 export function enderecoDoStorage(relativo: string): string {
   return `${conexao().url}/storage/v1${relativo.startsWith('/') ? '' : '/'}${relativo}`;

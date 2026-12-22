@@ -3,9 +3,10 @@
 // e mostra um submenu com as seções, para ir direto a uma delas.
 import { documentosApi } from './services/documentos';
 import {
-  FORMATOS, FORMATOS_DA_SECAO, SECOES_DOCUMENTO, TAMANHO_MAXIMO_DOCUMENTO, formatoDe,
+  FORMATOS, FORMATOS_DA_SECAO, SECOES_DOCUMENTO, TAMANHO_MAXIMO_DOCUMENTO, formatoDe, podeVisualizar,
   type Documento, type SecaoDocumento,
 } from './documentos-regras';
+import { initVisualizadorDePlanilha } from './planilha-visualizador';
 
 interface Contexto {
   podeEditar: () => boolean;
@@ -65,6 +66,7 @@ export function initDocumentos(ctx: Contexto) {
   const campoObs = el<HTMLTextAreaElement>('documento-observacoes');
   const rotuloArquivo = el('documento-arquivo-rotulo');
   const subitens = [...submenu.querySelectorAll<HTMLButtonElement>('[data-doc-secao]')];
+  const visualizador = initVisualizadorDePlanilha();
 
   // ─── Submenu da barra lateral ─────────────────────────────────────────────────
   function abrirSubmenu(aberto: boolean) {
@@ -110,6 +112,10 @@ export function initDocumentos(ctx: Contexto) {
     }
   }
 
+  function visualizar(doc: Documento) {
+    visualizador.abrir(doc.nome, async () => (await documentosApi.conteudo(doc.id)).conteudo, () => abrirArquivo(doc));
+  }
+
   async function excluirDoc(doc: Documento) {
     if (!confirm(`Excluir o documento "${doc.nome}"? O arquivo será apagado.`)) return;
     try {
@@ -124,19 +130,21 @@ export function initDocumentos(ctx: Contexto) {
     const card = criar('div', 'lembrete-item documento-item');
     const tipo = criar('div', 'lembrete-data');
     const pdf = formatoDe(doc) === 'pdf';
+    const vivel = podeVisualizar(doc);
     tipo.append(criar('strong', '', FORMATOS[formatoDe(doc)].rotulo), criar('span', '', formatarTamanho(doc.tamanho)));
 
     const corpo = criar('div', 'lembrete-corpo');
     const titulo = criar('button', 'lembrete-titulo documento-nome', doc.nome);
     titulo.type = 'button';
-    titulo.title = pdf ? 'Abrir o PDF' : 'Baixar a planilha';
-    titulo.onclick = () => abrirArquivo(doc);
+    titulo.title = pdf ? 'Abrir o PDF' : vivel ? 'Ver a planilha' : 'Baixar a planilha';
+    titulo.onclick = () => vivel ? visualizar(doc) : abrirArquivo(doc);
     corpo.append(titulo, criar('div', 'lembrete-meta',
       `enviado por ${quem(doc.enviado_por)} em ${new Date(doc.enviado_em).toLocaleDateString('pt-BR')}`));
     if (doc.observacoes) corpo.append(criar('div', 'lembrete-obs', doc.observacoes));
 
     const acoes = criar('div', 'lembrete-acoes');
-    acoes.append(botao(pdf ? 'Abrir' : 'Baixar', () => abrirArquivo(doc), 'btn-primary'));
+    if (vivel) acoes.append(botao('Visualizar', () => visualizar(doc), 'btn-primary'), botao('Baixar', () => abrirArquivo(doc)));
+    else acoes.append(botao(pdf ? 'Abrir' : 'Baixar', () => abrirArquivo(doc), 'btn-primary'));
     if (ctx.podeEditar()) acoes.append(botao('Excluir', () => excluirDoc(doc), 'btn-danger-text'));
     card.append(tipo, corpo, acoes);
     return card;

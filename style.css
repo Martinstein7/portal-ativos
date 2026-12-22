@@ -1327,3 +1327,100 @@ tr.row-selected  { background: color-mix(in srgb, var(--warning) 12%, transparen
   border-color: var(--text-primary);
   box-shadow: 0 0 0 3px var(--card-bg), 0 0 0 5px var(--text-primary);
 }
+
+/* ─── Visualizador de planilhas (Documentos → Faturamentos) ────────────────────── */
+.modal-content.modal-planilha {
+  max-width: min(1400px, 100%);
+  height: calc(100dvh - 2rem);
+  padding: 1.5rem 1.75rem 1rem;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: fadeIn 0.2s ease;
+}
+.planilha-topo { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding-right: 2.75rem; margin-bottom: 1rem; }
+.modal-content .planilha-topo h2 { margin: 0; font-size: 1.25rem; flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.planilha-ferramentas { display: flex; gap: 0.5rem; align-items: center; flex: 0 1 460px; }
+.planilha-ferramentas .search-bar {
+  flex: 1;
+  min-width: 0;
+  height: 2.5rem;
+  margin-bottom: 0;
+  padding: 0 0.9rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  box-shadow: none;
+}
+.planilha-ferramentas .btn { height: 2.5rem; }
+.planilha-abas { display: flex; gap: 0.25rem; overflow-x: auto; margin-bottom: 0.75rem; border-bottom: 1px solid var(--glass-border); }
+.planilha-aba {
+  padding: 0.5rem 0.9rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.planilha-aba:hover { color: var(--text-primary); }
+.planilha-aba.active { color: var(--text-primary); border-bottom-color: var(--accent-primary); }
+.planilha-aba:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: -2px; }
+.planilha-corpo {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  background: var(--bg-color);
+}
+.planilha-tabela { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.planilha-tabela th, .planilha-tabela td {
+  padding: 0.35rem 0.7rem;
+  border-right: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--glass-border);
+  font-size: 0.82rem;
+  white-space: nowrap;
+  max-width: 360px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+.planilha-tabela th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--card-bg);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: center;
+  border-bottom-width: 1px;
+}
+.planilha-tabela td { color: var(--text-primary); transition: none; }
+.planilha-tabela td.is-numero { text-align: right; }
+.planilha-tabela td.is-mesclada { max-width: none; font-weight: 600; }
+.planilha-tabela .planilha-num {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 3rem;
+  background: var(--card-bg);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  text-align: right;
+}
+.planilha-tabela th.planilha-num { z-index: 3; }
+.planilha-tabela tbody tr:hover td:not(.planilha-num) { background: color-mix(in srgb, var(--accent-primary) 8%, transparent); }
+.planilha-mensagem { padding: 2.5rem 1rem; text-align: center; color: var(--text-secondary); }
+.planilha-resumo { min-height: 1.2em; margin-top: 0.6rem; font-size: 0.8rem; color: var(--text-secondary); }
+@media (max-width: 600px) {
+  .modal-content.modal-planilha { padding: 1.25rem 1rem 0.75rem; }
+  .planilha-ferramentas { flex-basis: 100%; }
+}
