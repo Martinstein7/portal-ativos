@@ -1,10 +1,10 @@
-// ─── Documentos: notas fiscais e contratos em PDF ───────────────────────────────
+// ─── Documentos: notas fiscais, contratos (PDF) e faturamentos (Excel) ───────────────────────────────
 // Mesmas regras de server/documentos.ts (ver src/documentos-regras.ts).
 import { exigirUsuario } from './acesso';
 import { HttpError, enderecoDoStorage, filtroIgual, inserir, selecionar, storage, upsert } from './supabase';
 import {
   BUCKET_DOCUMENTOS, CHAVE_DOCUMENTOS, VALIDADE_LINK_SEGUNDOS,
-  validarEnvio, descricaoDoDocumento, type Documento,
+  FORMATOS, validarEnvio, descricaoDoDocumento, formatoDe, nomeParaBaixar, type Documento,
 } from '../../src/documentos-regras';
 
 function lerLista(): Documento[] {
@@ -39,9 +39,9 @@ export const rotasDeDocumentos: Record<string, (corpo: any) => unknown> = {
     const usuario = exigirUsuario('editor');
     const { conteudo, ...campos } = validarEnvio(corpo, m => new HttpError(400, m));
     const id = Utilities.getUuid();
-    const arquivo = `${campos.secao}/${id}.pdf`;
-    const blob = Utilities.newBlob(Utilities.base64Decode(conteudo), 'application/pdf', `${id}.pdf`);
-    storage(`object/${BUCKET_DOCUMENTOS}/${arquivo}`, { metodo: 'post', arquivo: blob }, 'Enviar PDF');
+    const arquivo = `${campos.secao}/${id}.${campos.formato}`;
+    const blob = Utilities.newBlob(Utilities.base64Decode(conteudo), FORMATOS[campos.formato].tipo, `${id}.${campos.formato}`);
+    storage(`object/${BUCKET_DOCUMENTOS}/${arquivo}`, { metodo: 'post', arquivo: blob }, 'Enviar arquivo');
     const doc: Documento = { id, arquivo, ...campos, enviado_por: usuario.email, enviado_em: new Date().toISOString() };
     try {
       gravarLista([...lerLista(), doc], usuario.email);
@@ -57,15 +57,17 @@ export const rotasDeDocumentos: Record<string, (corpo: any) => unknown> = {
     exigirUsuario();
     const [doc] = buscar(corpo);
     const { signedURL } = storage<{ signedURL: string }>(`object/sign/${BUCKET_DOCUMENTOS}/${doc.arquivo}`,
-      { metodo: 'post', corpo: { expiresIn: VALIDADE_LINK_SEGUNDOS } }, 'Abrir PDF');
-    return { url: enderecoDoStorage(signedURL) };
+      { metodo: 'post', corpo: { expiresIn: VALIDADE_LINK_SEGUNDOS } }, 'Abrir arquivo');
+    // PDF abre no navegador; planilha é baixada já com o nome do documento
+    const url = enderecoDoStorage(signedURL);
+    return { url: formatoDe(doc) === 'pdf' ? url : `${url}&download=${encodeURIComponent(nomeParaBaixar(doc))}` };
   },
 
   'POST /api/documentos/excluir': corpo => {
     const usuario = exigirUsuario('editor');
     const [doc, lista] = buscar(corpo);
     gravarLista(lista.filter(d => d.id !== doc.id), usuario.email);
-    removerArquivo(doc.arquivo, 'Excluir PDF');
+    removerArquivo(doc.arquivo, 'Excluir arquivo');
     registrar(usuario.email, `Excluiu o documento ${descricaoDoDocumento(doc)}`);
     return { ok: true };
   },

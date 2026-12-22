@@ -1,4 +1,4 @@
-// ─── Documentos: notas fiscais e contratos em PDF ───────────────────────────────
+// ─── Documentos: notas fiscais, contratos (PDF) e faturamentos (Excel) ───────────────────────────────
 // Regras em src/documentos-regras.ts. Enviar e excluir também vão para o protocolo,
 // como registro manual de quem fez.
 import type { Plugin } from 'vite';
@@ -7,7 +7,7 @@ import { requireUser, readJson, sendJson, sendError, HttpError } from './auth';
 import { db, run, AUTOR_HEADER } from './supabase';
 import {
   BUCKET_DOCUMENTOS, CHAVE_DOCUMENTOS, VALIDADE_LINK_SEGUNDOS,
-  validarEnvio, descricaoDoDocumento, type Documento,
+  FORMATOS, validarEnvio, descricaoDoDocumento, formatoDe, nomeParaBaixar, type Documento,
 } from '../src/documentos-regras';
 
 async function lerLista(): Promise<Documento[]> {
@@ -47,8 +47,8 @@ export function documentosApiPlugin(): Plugin {
               const user = await requireUser(req, 'editor');
               const { conteudo, ...campos } = validarEnvio(await readJson(req), m => new HttpError(400, m));
               const id = crypto.randomUUID();
-              const arquivo = `${campos.secao}/${id}.pdf`;
-              await run(storage().upload(arquivo, Buffer.from(conteudo, 'base64'), { contentType: 'application/pdf' }), 'Enviar PDF');
+              const arquivo = `${campos.secao}/${id}.${campos.formato}`;
+              await run(storage().upload(arquivo, Buffer.from(conteudo, 'base64'), { contentType: FORMATOS[campos.formato].tipo }), 'Enviar arquivo');
               const doc: Documento = { id, arquivo, ...campos, enviado_por: user.email, enviado_em: new Date().toISOString() };
               try {
                 await gravarLista([...await lerLista(), doc], user.email);
@@ -62,14 +62,16 @@ export function documentosApiPlugin(): Plugin {
             case 'POST /abrir': {
               await requireUser(req);
               const [doc] = await buscar(await readJson(req));
-              const data = await run(storage().createSignedUrl(doc.arquivo, VALIDADE_LINK_SEGUNDOS), 'Abrir PDF');
+              // PDF abre no navegador; planilha é baixada já com o nome do documento
+              const opcoes = formatoDe(doc) === 'pdf' ? undefined : { download: nomeParaBaixar(doc) };
+              const data = await run(storage().createSignedUrl(doc.arquivo, VALIDADE_LINK_SEGUNDOS, opcoes), 'Abrir arquivo');
               return sendJson(res, 200, { url: data.signedUrl });
             }
             case 'POST /excluir': {
               const user = await requireUser(req, 'editor');
               const [doc, lista] = await buscar(await readJson(req));
               await gravarLista(lista.filter(d => d.id !== doc.id), user.email);
-              await run(storage().remove([doc.arquivo]), 'Excluir PDF');
+              await run(storage().remove([doc.arquivo]), 'Excluir arquivo');
               await registrar(user.email, `Excluiu o documento ${descricaoDoDocumento(doc)}`);
               return sendJson(res, 200, { ok: true });
             }

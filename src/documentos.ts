@@ -1,8 +1,11 @@
 // ─── Documentos (aba Documentos, em Acompanhamento) ─────────────────────────────
-// Notas fiscais e contratos em PDF. O botão "Documentos" da barra lateral abre a aba
+// Notas fiscais e contratos em PDF, faturamentos em planilha do Excel. O botão "Documentos" da barra lateral abre a aba
 // e mostra um submenu com as seções, para ir direto a uma delas.
 import { documentosApi } from './services/documentos';
-import { SECOES_DOCUMENTO, TAMANHO_MAXIMO_DOCUMENTO, type Documento, type SecaoDocumento } from './documentos-regras';
+import {
+  FORMATOS, FORMATOS_DA_SECAO, SECOES_DOCUMENTO, TAMANHO_MAXIMO_DOCUMENTO, formatoDe,
+  type Documento, type SecaoDocumento,
+} from './documentos-regras';
 
 interface Contexto {
   podeEditar: () => boolean;
@@ -60,6 +63,7 @@ export function initDocumentos(ctx: Contexto) {
   const campoArquivo = el<HTMLInputElement>('documento-arquivo');
   const campoNome = el<HTMLInputElement>('documento-nome');
   const campoObs = el<HTMLTextAreaElement>('documento-observacoes');
+  const rotuloArquivo = el('documento-arquivo-rotulo');
   const subitens = [...submenu.querySelectorAll<HTMLButtonElement>('[data-doc-secao]')];
 
   // ─── Submenu da barra lateral ─────────────────────────────────────────────────
@@ -92,7 +96,8 @@ export function initDocumentos(ctx: Contexto) {
   }));
 
   // ─── Lista ────────────────────────────────────────────────────────────────────
-  async function abrirPdf(doc: Documento) {
+  // PDF abre numa aba nova; planilha é baixada (a aba aberta para o download fecha sozinha)
+  async function abrirArquivo(doc: Documento) {
     // A janela abre já no clique: aberta depois da resposta, o navegador a bloquearia
     const janela = window.open('', '_blank');
     try {
@@ -106,7 +111,7 @@ export function initDocumentos(ctx: Contexto) {
   }
 
   async function excluirDoc(doc: Documento) {
-    if (!confirm(`Excluir o documento "${doc.nome}"? O PDF será apagado.`)) return;
+    if (!confirm(`Excluir o documento "${doc.nome}"? O arquivo será apagado.`)) return;
     try {
       await documentosApi.excluir(doc.id);
       await carregar();
@@ -118,19 +123,20 @@ export function initDocumentos(ctx: Contexto) {
   function cartao(doc: Documento): HTMLElement {
     const card = criar('div', 'lembrete-item documento-item');
     const tipo = criar('div', 'lembrete-data');
-    tipo.append(criar('strong', '', 'PDF'), criar('span', '', formatarTamanho(doc.tamanho)));
+    const pdf = formatoDe(doc) === 'pdf';
+    tipo.append(criar('strong', '', FORMATOS[formatoDe(doc)].rotulo), criar('span', '', formatarTamanho(doc.tamanho)));
 
     const corpo = criar('div', 'lembrete-corpo');
     const titulo = criar('button', 'lembrete-titulo documento-nome', doc.nome);
     titulo.type = 'button';
-    titulo.title = 'Abrir o PDF';
-    titulo.onclick = () => abrirPdf(doc);
+    titulo.title = pdf ? 'Abrir o PDF' : 'Baixar a planilha';
+    titulo.onclick = () => abrirArquivo(doc);
     corpo.append(titulo, criar('div', 'lembrete-meta',
       `enviado por ${quem(doc.enviado_por)} em ${new Date(doc.enviado_em).toLocaleDateString('pt-BR')}`));
     if (doc.observacoes) corpo.append(criar('div', 'lembrete-obs', doc.observacoes));
 
     const acoes = criar('div', 'lembrete-acoes');
-    acoes.append(botao('Abrir', () => abrirPdf(doc), 'btn-primary'));
+    acoes.append(botao(pdf ? 'Abrir' : 'Baixar', () => abrirArquivo(doc), 'btn-primary'));
     if (ctx.podeEditar()) acoes.append(botao('Excluir', () => excluirDoc(doc), 'btn-danger-text'));
     card.append(tipo, corpo, acoes);
     return card;
@@ -149,7 +155,7 @@ export function initDocumentos(ctx: Contexto) {
       if (docs.length) s.append(...docs.map(cartao));
       else s.append(criar('p', 'documentos-vazio', q
         ? 'Nenhum documento com esse nome.'
-        : ctx.podeEditar() ? 'Nenhum PDF ainda. Use "Adicionar PDF" para enviar o primeiro.' : 'Nenhum PDF ainda.'));
+        : ctx.podeEditar() ? 'Nenhum documento ainda. Use "Adicionar documento" para enviar o primeiro.' : 'Nenhum documento ainda.'));
       return s;
     });
     lista.replaceChildren(...secoes);
@@ -170,9 +176,21 @@ export function initDocumentos(ctx: Contexto) {
 
   // ─── Envio ────────────────────────────────────────────────────────────────────
   const fechar = () => { modal.style.display = 'none'; form.reset(); };
+  // O campo de arquivo só oferece o formato da seção escolhida
+  function ajustarCampoArquivo() {
+    const formatos = FORMATOS_DA_SECAO[campoSecao.value as SecaoDocumento];
+    const planilha = !formatos.includes('pdf');
+    campoArquivo.accept = formatos.map(f => `.${f},${FORMATOS[f].tipo}`).join(',');
+    rotuloArquivo.textContent = planilha ? 'Arquivo (planilha do Excel, até 10 MB)' : 'Arquivo (PDF, até 10 MB)';
+    campoNome.placeholder = planilha ? 'Ex: Faturamento dezembro/2026' : 'Ex: NF 254244 - devolução de notebooks';
+    const arquivo = campoArquivo.files?.[0];
+    if (arquivo && !formatos.some(f => arquivo.name.toLowerCase().endsWith(`.${f}`))) campoArquivo.value = '';
+  }
+  campoSecao.addEventListener('change', ajustarCampoArquivo);
   novoBtn.addEventListener('click', () => {
     form.reset();
     campoSecao.value = secaoAtual ?? 'notas';
+    ajustarCampoArquivo();
     modal.style.display = 'flex';
   });
   el('documento-cancelar').addEventListener('click', fechar);
@@ -180,13 +198,13 @@ export function initDocumentos(ctx: Contexto) {
   // O nome do arquivo vira a sugestão de nome do documento
   campoArquivo.addEventListener('change', () => {
     const arquivo = campoArquivo.files?.[0];
-    if (arquivo && !campoNome.value.trim()) campoNome.value = arquivo.name.replace(/\.pdf$/i, '');
+    if (arquivo && !campoNome.value.trim()) campoNome.value = arquivo.name.replace(/\.(pdf|xlsx|xls)$/i, '');
   });
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const arquivo = campoArquivo.files?.[0];
     if (!arquivo) return;
-    if (arquivo.size > TAMANHO_MAXIMO_DOCUMENTO) { alert('O PDF passa de 10 MB. Reduza o arquivo e tente de novo.'); return; }
+    if (arquivo.size > TAMANHO_MAXIMO_DOCUMENTO) { alert('O arquivo passa de 10 MB. Reduza o arquivo e tente de novo.'); return; }
     const salvar = form.querySelector('button[type=submit]') as HTMLButtonElement;
     salvar.disabled = true;
     salvar.textContent = 'Enviando...';
