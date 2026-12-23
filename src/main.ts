@@ -11,6 +11,7 @@ import type { Monitor } from './services/monitores';
 import { shortModel } from './modelo';
 import { initProtocolo } from './protocolo';
 import { initDocumentos } from './documentos';
+import { tornarArrastavel, type AlvoDeArraste } from './arrastar';
 import { fetchCatalogo } from './services/catalogo';
 import { CONTRATOS, FORA_DO_CONTRATO, CONTRATO_ESTIMADO, findContract, lookupBySerial, formatFim, formatInicio, formatValor, fimStatus, type ContractFields } from './contratos';
 import { EMPRESA, LOCADORA } from './marca';
@@ -1164,6 +1165,7 @@ function renderTable() {
     else if (isInStock)   { statusClass = 'status-in-stock'; statusText = 'Estoque'; }
 
     const tr = document.createElement('tr');
+    tr.dataset.id = item.id;
     tr.className = 'row-clickable';
     if (isReverse) tr.classList.add('row-reverse');
     else if (selectedIds.has(item.id)) tr.classList.add('row-selected');
@@ -1342,6 +1344,16 @@ async function markAsTrainingCloud(id: string) {
   if (!canEdit() || !confirm('Marcar como treinamento?')) return;
   const item = inventory.find(i => i.id === id);
   if (item) { item.history.push({ date: today(), user: 'TREINAMENTO', notes: 'Marcado como treinamento', actor: currentUserEmail }); item.user = 'TREINAMENTO'; await syncItem(item); loadFromStorage(); }
+}
+// Arrastar para o card Estoque: como no formulário, registra de quem o notebook voltou
+async function markAsStockCloud(id: string) {
+  if (!canEdit()) return;
+  const item = inventory.find(i => i.id === id); if (!item) return;
+  const anterior = computeStatus(item) === 'use' ? item.user : '';
+  if (!confirm(anterior ? `Devolver ao estoque (estava com ${anterior})?` : 'Mover para o estoque?')) return;
+  item.history.push({ date: today(), user: 'ESTOQUE', notes: anterior ? `Equipamento devolvido por ${anterior}. Retornando ao estoque.` : 'Retornou ao estoque', actor: currentUserEmail });
+  item.user = 'ESTOQUE';
+  await syncItem(item); loadFromStorage();
 }
 async function completeReverse(id: string) {
   if (!canEdit() || !confirm('Confirmar que a máquina foi coletada e retornou ao estoque?')) return;
@@ -1688,6 +1700,7 @@ function renderCelularesTable() {
 
   visibleCelulares.forEach(c => {
     const tr = document.createElement('tr');
+    tr.dataset.id = c.id;
 
     const tdImei = document.createElement('td'); tdImei.className = 'col-serial'; tdImei.textContent = c.imei;
     const tdModel = modelCell(c.model);
@@ -2016,6 +2029,7 @@ function renderMonitoresTable() {
 
   visibleMonitores.forEach(m => {
     const tr = document.createElement('tr');
+    tr.dataset.id = m.id;
 
     const tdSerial = document.createElement('td'); tdSerial.className = 'col-serial'; tdSerial.textContent = m.serial;
     const tdModel  = modelCell(m.model);
@@ -2181,6 +2195,79 @@ const protocoloUi = initProtocolo({
 });
 
 const documentosUi = initDocumentos({ podeEditar: () => canEdit() });
+
+// ─── Arrastar linhas para os cards de situação (src/arrastar.ts) ─────────────────
+// "Em uso"/"Ativos" abre a edição já nessa situação, porque falta o nome de quem usa.
+function alvo(painel: string, status: string, acao: (id: string) => void, aceita?: (id: string) => boolean): AlvoDeArraste {
+  return { el: document.querySelector(`#${painel} .stat-card[data-status="${status}"]`) as HTMLElement, acao, aceita };
+}
+const abaDevolvidos = document.getElementById('tab-devolvidos') as HTMLElement;
+
+tornarArrastavel({
+  corpo: inventoryBody,
+  podeEditar: canEdit,
+  rotulo: id => {
+    const i = inventory.find(x => x.id === id);
+    if (!i || i.is_deleted || i.user.toLowerCase().includes('reversa:')) return null; // reversa tem fluxo próprio
+    return { titulo: i.serial, detalhe: shortModel(i.model || '-') };
+  },
+  alvos: () => {
+    const status = (id: string) => { const i = inventory.find(x => x.id === id); return i ? computeStatus(i) : null; };
+    return [
+      alvo('notebooks-view', 'stock', markAsStockCloud, id => status(id) !== 'stock'),
+      alvo('notebooks-view', 'use', id => { startEdit(id); formStatus.value = 'use'; updateStatusFieldVisibility(); }, id => status(id) !== 'use'),
+      alvo('notebooks-view', 'training', markAsTrainingCloud, id => status(id) !== 'training'),
+      alvo('notebooks-view', 'broken', markAsBrokenCloud, id => status(id) !== 'broken'),
+      alvo('notebooks-view', 'lost', markAsLostCloud, id => !['lost', 'sinistro'].includes(status(id) ?? '')),
+      { el: abaDevolvidos, acao: markAsWarrantyCloud },
+    ];
+  },
+});
+
+tornarArrastavel({
+  corpo: celularesBody,
+  podeEditar: canEdit,
+  rotulo: id => {
+    const c = celulares.find(x => x.id === id);
+    return c ? { titulo: c.imei, detalhe: shortModel(c.model || '-') } : null;
+  },
+  alvos: () => {
+    const outra = (s: Celular['status']) => (id: string) => celulares.find(x => x.id === id)?.status !== s;
+    return [
+      alvo('celulares-view', 'ativo', id => {
+        startEditCelular(id);
+        celularFormStatus.value = 'ativo';
+        updateCelularUserFieldVisibility();
+      }, outra('ativo')),
+      alvo('celulares-view', 'estoque', markCelularEstoque, outra('estoque')),
+      alvo('celulares-view', 'defeito', markCelularBroken, outra('defeito')),
+      alvo('celulares-view', 'perdido', markCelularLost, outra('perdido')),
+      { el: abaDevolvidos, acao: markCelularReturned },
+    ];
+  },
+});
+
+tornarArrastavel({
+  corpo: monitoresBody,
+  podeEditar: canEdit,
+  rotulo: id => {
+    const m = monitores.find(x => x.id === id);
+    return m ? { titulo: m.serial, detalhe: shortModel(m.model || '-') } : null;
+  },
+  alvos: () => {
+    const outra = (s: Monitor['status']) => (id: string) => monitores.find(x => x.id === id)?.status !== s;
+    return [
+      alvo('monitores-view', 'ativo', id => {
+        startEditMonitor(id);
+        monitorFormStatus.value = 'ativo';
+        updateMonitorUserFieldVisibility();
+      }, outra('ativo')),
+      alvo('monitores-view', 'estoque', markMonitorEstoque, outra('estoque')),
+      alvo('monitores-view', 'defeito', markMonitorDefeito, outra('defeito')),
+      alvo('monitores-view', 'perdido', markMonitorLost, outra('perdido')),
+    ];
+  },
+});
 
 // ─── VIEW TABS (Notebooks / Celulares) ─────────────────────────────────────────
 document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach(tab => {

@@ -1147,6 +1147,18 @@ select option {
 .stats-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
 .stats-grid.cols-6 { grid-template-columns: repeat(6, 1fr); }
 .stats-grid.cols-8 { grid-template-columns: repeat(8, 1fr); }
+/* Telas estreitas: os cards quebram em mais linhas em vez de espremer os nomes */
+@media (max-width: 1100px) {
+  .stats-grid.cols-8 { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 720px) {
+  .stats-grid, .stats-grid.cols-5, .stats-grid.cols-6, .stats-grid.cols-8 { grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-bottom: 2rem; }
+  .stat-card { min-height: 88px; padding: 0.85rem 0.4rem; border-radius: 16px; }
+  .stat-card:hover { transform: none; }
+  .stat-label { font-size: 0.62rem; letter-spacing: 0.04em; margin-bottom: 0.35rem; }
+  .stat-value { font-size: 1.6rem; }
+  .stat-sub { font-size: 0.65rem; }
+}
 
 /* Tons dos números dos cards: claros no escuro, escurecidos no claro */
 :root {
@@ -1423,4 +1435,66 @@ tr.row-selected  { background: color-mix(in srgb, var(--warning) 12%, transparen
 @media (max-width: 600px) {
   .modal-content.modal-planilha { padding: 1.25rem 1rem 0.75rem; }
   .planilha-ferramentas { flex-basis: 100%; }
+}
+
+/* ─── Arrastar equipamento para um card de situação (src/arrastar.ts) ───────────── */
+/* No celular, segurar a linha não seleciona texto nem abre o menu do navegador */
+#inventory-body tr[data-id], #celulares-body tr[data-id], #monitores-body tr[data-id] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+body.arrastando, body.arrastando * { cursor: grabbing !important; user-select: none; }
+tr.arraste-origem td { opacity: 0.35; }
+.stat-card.arraste-alvo, .tab-btn.arraste-alvo {
+  border: 2px dashed color-mix(in srgb, var(--accent-primary) 70%, transparent);
+  transform: none;
+}
+.stat-card.arraste-alvo-mesmo { opacity: 0.35; transform: none; }
+.stat-card.arraste-sobre, .tab-btn.arraste-sobre {
+  border-style: solid;
+  border-color: var(--accent-primary);
+  background: color-mix(in srgb, var(--accent-primary) 16%, var(--card-bg));
+  transform: scale(1.04);
+  box-shadow: var(--shadow-md);
+}
+.arraste-fantasma {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  max-width: 240px;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-primary);
+  pointer-events: none;
+  will-change: transform;
+}
+.arraste-fantasma strong { font-family: monospace; font-size: 0.9rem; }
+.arraste-fantasma span { font-size: 0.75rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arraste-fantasma.sobre-alvo { border-color: var(--accent-primary); }
+.arraste-aviso {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  z-index: 3000;
+  transform: translateX(-50%);
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: var(--text-primary);
+  color: var(--bg-color);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--shadow-md);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stat-card.arraste-sobre, .tab-btn.arraste-sobre { transform: none; }
 }
